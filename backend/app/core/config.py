@@ -108,12 +108,16 @@ class Settings:
         return self.ENVIRONMENT == "production"
 
     @property
+    def is_staging(self) -> bool:
+        return self.ENVIRONMENT == "staging"
+
+    @property
     def is_development(self) -> bool:
         return self.ENVIRONMENT == "development"
 
     def validate_on_startup(self) -> list[str]:
         """Validates configuration at startup and returns a list of warnings or issues.
-        Raises ValueError in production if critical security parameters are unsafe.
+        Raises ValueError in production or staging if critical security parameters are unsafe.
         """
         warnings = []
 
@@ -124,21 +128,22 @@ class Settings:
         if self.TOKEN_MINUTES <= 0:
             raise ValueError("CRITICAL: TOKEN_MINUTES must be greater than 0.")
 
-        # Production security validation
-        if self.is_production:
+        # Staging & Production security validation
+        if self.is_production or self.is_staging:
             if self.SECRET_KEY == "change-me-in-production":
-                raise ValueError("CRITICAL: SECRET_KEY must be changed from default in production!")
+                raise ValueError(f"CRITICAL: SECRET_KEY must be changed from default in {self.ENVIRONMENT}!")
             if len(self.SECRET_KEY) < 32:
-                raise ValueError("CRITICAL: SECRET_KEY must be at least 32 characters in production!")
-            if self.DEBUG:
-                warnings.append("WARNING: DEBUG mode is enabled in production! Disabling for safety.")
-                self.DEBUG = False
-            if self.DEMO_MODE:
-                warnings.append("WARNING: DEMO_MODE is enabled in production! Set DEMO_MODE=false for strict multi-user security.")
+                raise ValueError(f"CRITICAL: SECRET_KEY must be at least 32 characters in {self.ENVIRONMENT}!")
             if any(o == "*" for o in self.CORS_ORIGINS):
-                raise ValueError("CRITICAL: Wildcard '*' CORS origin is forbidden in production with credentials enabled!")
-            if self.DATABASE_URL.startswith("sqlite"):
-                warnings.append("NOTICE: SQLite is configured in production. For multi-worker concurrency, PostgreSQL is recommended.")
+                raise ValueError(f"CRITICAL: Wildcard '*' CORS origin is forbidden in {self.ENVIRONMENT} with credentials enabled!")
+            if self.is_production:
+                if self.DEBUG:
+                    warnings.append("WARNING: DEBUG mode is enabled in production! Disabling for safety.")
+                    self.DEBUG = False
+                if self.DEMO_MODE:
+                    warnings.append("WARNING: DEMO_MODE is enabled in production! Set DEMO_MODE=false for strict multi-user security.")
+                if self.DATABASE_URL.startswith("sqlite"):
+                    warnings.append("NOTICE: SQLite is configured in production. For multi-worker concurrency, PostgreSQL is recommended.")
 
         # Ensure essential directories exist
         try:

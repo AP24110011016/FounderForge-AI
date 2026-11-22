@@ -1,0 +1,96 @@
+name: FounderForge AI 2.0 CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  backend-tests:
+    name: Backend Test Suite & Migration Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Verify Alembic Schema Migrations
+        env:
+          DATABASE_URL: "sqlite:///./ci_migration_test.db"
+          ENVIRONMENT: "development"
+        run: |
+          alembic upgrade head
+          rm -f ci_migration_test.db
+
+      - name: Run Pytest Test Suite
+        env:
+          ENVIRONMENT: "development"
+          TEST_DATABASE_URL: "sqlite:///:memory:"
+          SECRET_KEY: "ci-test-secret-key-min-32-chars-long-for-testing-only"
+        run: |
+          pytest tests/ -v --durations=10
+
+  frontend-build:
+    name: Frontend React 18 SPA Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build Production Frontend Distribution
+        working-directory: frontend
+        run: npm run build
+
+      - name: Verify Distribution Artifacts
+        run: |
+          test -f frontend/dist/index.html || exit 1
+          test -d frontend/dist/assets || exit 1
+
+  docker-build:
+    name: Container Build Verification
+    needs: [backend-tests, frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: actions/setup-buildx-action@v3
+
+      - name: Build Backend Production Container
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          target: backend
+          push: false
+          tags: founderforge-backend:ci-test
+
+      - name: Build Web Proxy Container
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          target: web
+          push: false
+          tags: founderforge-web:ci-test

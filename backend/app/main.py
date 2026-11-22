@@ -15,7 +15,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app.api.routes import (
     auth,
@@ -33,12 +33,14 @@ from app.api.routes import (
 from app.core.config import settings
 from app.core.exceptions import FounderForgeException
 from app.core.logging import get_correlation_id, setup_logging
+from app.core.metrics import metrics_registry
 from app.core.middleware import (
     CorrelationIdMiddleware,
     RequestLoggingMiddleware,
     RequestSizeLimitMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.core.tasks import task_manager
 from app.database.connection import close_db, init_db, ping_db
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 
@@ -67,6 +69,7 @@ async def lifespan(app: FastAPI):
 
     # 3. Initialize and verify database connectivity
     db_ready = ping_db()
+    metrics_registry.set_db_status(db_ready)
     if db_ready:
         init_db()
     else:
@@ -77,10 +80,19 @@ async def lifespan(app: FastAPI):
     # 4. Log sanitized configuration summary
     logger.info(f"Configuration loaded: {settings.get_sanitized_config()}")
 
+    # 5. Initialize background task workers
+    task_manager.start()
+
     yield
 
-    # 5. Graceful shutdown: Dispose database connection pool
-    logger.info(f"Shutting down {settings.APP_NAME}. Cleaning up resources...")
+    # 5. Graceful shutdown: Drain background tasks, then dispose database connection pool
+    logger.info(f"Shutting down {settings.APP_NAME}. Draining background worker tasks...")
+    try:
+        task_manager.shutdown(wait=True)
+    except Exception as e:
+        logger.warning(f"Error draining task manager during shutdown: {e}")
+
+    logger.info("Disposing database connection pool...")
     close_db()
     logger.info("Shutdown complete.")
 
@@ -256,8 +268,10 @@ def _build_health_response() -> dict[str, Any]:
 
 def _build_readiness_response() -> tuple[int, dict[str, Any]]:
     db_ok = ping_db()
+    metrics_registry.set_db_status(db_ok)
     ml_artifacts_ok = (settings.ML_ARTIFACTS_DIR / "industry_classifier.joblib").exists()
     cache_ok = settings.CACHE_DIR.exists()
+    pending_tasks = task_manager.pending_count()
 
     # Database connectivity is the critical dependency required for readiness
     if not db_ok:
@@ -295,7 +309,11 @@ def _build_readiness_response() -> tuple[int, dict[str, Any]]:
             "ml_artifacts": ml_status,
             "cache_storage": {
                 "status": "ok" if cache_ok else "missing_directory",
-                "path": str(settings.CACHE_DIR),
+                "storage_type": "filesystem",
+            },
+            "background_workers": {
+                "status": "ok",
+                "pending_tasks": pending_tasks,
             },
         },
     }
@@ -312,8 +330,18 @@ def health():
 @app.get("/ready", tags=["system"])
 @app.get("/api/ready", tags=["system"])
 def ready():
-    """Dependency readiness probe testing database, ML artifacts, and storage."""
+    """Dependency readiness probe testing database, ML artifacts, storage, and background workers."""
     status_code, payload = _build_readiness_response()
     if status_code != 200:
         return JSONResponse(status_code=status_code, content=payload)
     return payload
+
+
+@app.get("/metrics", tags=["system"], response_class=PlainTextResponse)
+@app.get("/api/metrics", tags=["system"], response_class=PlainTextResponse)
+def metrics():
+    """Prometheus-compatible operational metrics exposition endpoint."""
+    return PlainTextResponse(
+        content=metrics_registry.generate_prometheus_text(),
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )

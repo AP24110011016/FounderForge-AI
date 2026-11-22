@@ -43,8 +43,15 @@ class TaskManager:
         self._tasks: dict[str, BackgroundTask] = {}
         self._lock = threading.Lock()
         self._max_tasks = max_tasks
+        self._max_workers = max_workers
         self._max_pending_queue = max_pending_queue
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="ff_task_worker")
+
+    def start(self) -> None:
+        """Initializes or reactivates background task executor if shutdown."""
+        with self._lock:
+            if getattr(self._executor, "_shutdown", False):
+                self._executor = ThreadPoolExecutor(max_workers=self._max_workers, thread_name_prefix="ff_task_worker")
 
     def pending_count(self) -> int:
         """Returns the number of tasks currently in PENDING or RUNNING status."""
@@ -158,7 +165,13 @@ class TaskManager:
                 logger.error(f"Background task {task_id} failed: {e}", exc_info=True)
                 self.update_task(task_id, "FAILED", error=str(e))
 
-        self._executor.submit(_wrapper)
+        with self._lock:
+            if getattr(self._executor, "_shutdown", False):
+                self._executor = ThreadPoolExecutor(
+                    max_workers=self._max_workers,
+                    thread_name_prefix="ff_task_worker",
+                )
+            self._executor.submit(_wrapper)
 
     def shutdown(self, wait: bool = False) -> None:
         """Shuts down background worker pool."""

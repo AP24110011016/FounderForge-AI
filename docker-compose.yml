@@ -1,28 +1,99 @@
+# =============================================================================
+# FounderForge AI 2.0 — Production Docker Compose Configuration
+# =============================================================================
+# Services:
+#   - web: Nginx reverse proxy serving compiled React 18 SPA on port 80
+#   - backend: Python 3.12 FastAPI application running as unprivileged appuser
+#   - db: (Optional) PostgreSQL 16 database for multi-worker concurrency
+# =============================================================================
+
+version: "3.8"
+
 services:
-  db:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: founder
-      POSTGRES_PASSWORD: founder
-      POSTGRES_DB: founderforge
-    ports: ["5432:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+  # ---------------------------------------------------------------------------
+  # Nginx Reverse Proxy (Public Entrypoint)
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      target: web
+    container_name: founderforge-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - founderforge-net
+
+  # ---------------------------------------------------------------------------
+  # FastAPI Application Backend
+  # ---------------------------------------------------------------------------
   backend:
-    build: .
+    build:
+      context: .
+      target: backend
+    container_name: founderforge-backend
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg2://founder:founder@db:5432/founderforge
-      SECRET_KEY: change-me
-      CORS_ORIGINS: http://localhost:5173
-    depends_on: [db]
-    ports: ["8000:8000"]
-  frontend:
-    image: node:20
-    working_dir: /app
-    volumes: ["./frontend:/app"]
-    command: sh -c "npm install && npm run dev -- --host"
+      - ENVIRONMENT=production
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=JSON
+      - SECRET_KEY=${SECRET_KEY:-override-this-secret-key-at-least-32-chars-for-prod}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/founderforge.db}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost,http://localhost:80}
+      - DEMO_MODE=false
+      - DEBUG=false
+      - CONNECTOR_TIMEOUT_SECONDS=5
+      - CONNECTOR_MAX_RETRIES=1
+      - MAX_REQUEST_BODY_BYTES=5242880
+    volumes:
+      - app_data:/app/data
+      - app_backups:/app/backend/backups
+      - app_reports:/app/reports
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - founderforge-net
+
+  # ---------------------------------------------------------------------------
+  # Optional: PostgreSQL Database (Enable with --profile postgres)
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: founderforge-postgres
+    restart: unless-stopped
+    profiles:
+      - postgres
     environment:
-      VITE_API_TARGET: http://backend:8000
-    ports: ["5173:5173"]
-    depends_on: [backend]
+      POSTGRES_USER: ${POSTGRES_USER:-founder}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-founder_secure_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-founderforge}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-founder} -d ${POSTGRES_DB:-founderforge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - founderforge-net
+
 volumes:
+  app_data:
+    name: founderforge_app_data
+  app_backups:
+    name: founderforge_app_backups
+  app_reports:
+    name: founderforge_app_reports
   pgdata:
+    name: founderforge_pgdata
+
+networks:
+  founderforge-net:
+    driver: bridge

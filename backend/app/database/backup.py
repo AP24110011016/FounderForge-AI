@@ -232,3 +232,74 @@ def restore_sqlite_backup(
         "restored_table_counts": post_check["table_counts"],
         "is_successful": post_check["is_valid"],
     }
+
+
+def cleanup_old_backups(
+    backup_dir: Optional[Path | str] = None,
+    retain_count: int = 5,
+    max_age_days: Optional[int] = None,
+) -> dict[str, Any]:
+    """Applies retention policy to SQLite database backups.
+
+    Guarantees:
+    - Never removes the only valid backup (always keeps at least 1 verified backup).
+    - Preserves up to retain_count most recent backups.
+    - If max_age_days is specified, removes backups older than max_age_days beyond retain_count.
+    - Safely removes associated .meta.json sidecar files.
+    - Never touches active database files or non-backup files.
+    """
+    import time
+    b_dir = Path(backup_dir).resolve() if backup_dir else get_default_backup_dir()
+    if not b_dir.exists():
+        return {"deleted_count": 0, "preserved_count": 0, "deleted_files": []}
+
+    # Find all backup files matching standard naming convention
+    backup_files = sorted(
+        [f for f in b_dir.glob("founderforge_backup_*.db") if f.is_file()],
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,  # newest first
+    )
+
+    if len(backup_files) <= 1:
+        # Safety invariant: Never delete the only backup
+        return {
+            "deleted_count": 0,
+            "preserved_count": len(backup_files),
+            "deleted_files": [],
+            "reason": "Retention guard: preserved single backup",
+        }
+
+    # Retain at least retain_count backups (minimum 1)
+    effective_retain = max(1, retain_count)
+    candidates_to_delete = []
+
+    now = time.time()
+    for idx, b_file in enumerate(backup_files):
+        if idx < effective_retain:
+            continue  # Keep the newest retain_count backups
+
+        if max_age_days is not None:
+            age_days = (now - b_file.stat().st_mtime) / 86400.0
+            if age_days >= max_age_days:
+                candidates_to_delete.append(b_file)
+        else:
+            candidates_to_delete.append(b_file)
+
+    deleted_names = []
+    for b_file in candidates_to_delete:
+        try:
+            meta_file = b_file.with_name(f"{b_file.name}.meta.json")
+            b_file.unlink(missing_ok=True)
+            if meta_file.exists():
+                meta_file.unlink(missing_ok=True)
+            deleted_names.append(b_file.name)
+            logger.info(f"Evicted expired backup: {b_file.name}")
+        except Exception as e:
+            logger.warning(f"Error deleting old backup {b_file.name}: {e}")
+
+    remaining_count = len(backup_files) - len(deleted_names)
+    return {
+        "deleted_count": len(deleted_names),
+        "preserved_count": remaining_count,
+        "deleted_files": deleted_names,
+    }

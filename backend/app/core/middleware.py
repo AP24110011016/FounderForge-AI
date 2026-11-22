@@ -19,6 +19,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
 from app.core.logging import get_correlation_id, set_correlation_id
+from app.core.metrics import metrics_registry
 
 logger = logging.getLogger("founderforge.access")
 
@@ -112,10 +113,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
-    """Logs HTTP request completion with method, path, status, and duration, injecting latency headers."""
+    """Logs HTTP request completion with method, path, status, and duration, injecting latency headers and telemetry."""
 
     # Paths excluded from access logging to prevent noisy logs
-    SILENT_PATHS = {"/health", "/api/health", "/ready", "/api/ready"}
+    SILENT_PATHS = {"/health", "/api/health", "/ready", "/api/ready", "/metrics", "/api/metrics"}
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         start_time = time.perf_counter()
@@ -123,8 +124,13 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         try:
             response = await call_next(request)
-            elapsed_ms = (time.perf_counter() - start_time) * 1000
+            elapsed_sec = time.perf_counter() - start_time
+            elapsed_ms = elapsed_sec * 1000
             response.headers["X-Process-Time"] = f"{elapsed_ms:.2f}ms"
+
+            # Record Prometheus metrics
+            metrics_registry.record_http_request(request.method, request.url.path, response.status_code, elapsed_sec)
+
             if request.url.path not in self.SILENT_PATHS:
                 client_host = request.client.host if request.client else "unknown"
                 logger.info(
@@ -132,7 +138,9 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 )
             return response
         except Exception:
-            elapsed_ms = (time.perf_counter() - start_time) * 1000
+            elapsed_sec = time.perf_counter() - start_time
+            elapsed_ms = elapsed_sec * 1000
+            metrics_registry.record_http_request(request.method, request.url.path, 500, elapsed_sec)
             if request.url.path not in self.SILENT_PATHS:
                 logger.error(
                     f"{request.method} {request.url.path} -> UNCAUGHT EXCEPTION ({elapsed_ms:.1f}ms)"

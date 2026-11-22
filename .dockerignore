@@ -1,0 +1,55 @@
+# FounderForge AI 2.0 — Production Dockerignore File
+# Prevents leaking local secrets, development artifacts, and large temporary files.
+
+# Version control and IDE files
+.git/
+.gitignore
+.gitattributes
+.github/
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Python virtual environment and bytecode
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Local databases and backups (CRITICAL: Never bake databases or backups into image)
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+founderforge.db
+test_*.db
+backend/backups/
+backups/
+
+# Environment configurations and secrets (CRITICAL: Never bake secrets into image)
+.env
+.env.*
+!.env.example
+
+# Frontend build artifacts & dependencies (Frontend is built cleanly in Stage 1)
+frontend/node_modules/
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Temporary and scratch files
+scratch/
+tmp/
+*.log
+*.zip
+*.tar.gz

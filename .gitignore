@@ -1,7 +1,14 @@
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 .env
+.env.*
+!.env.example
 *.db
+*.db-shm
+*.db-wal
+backend/backups/*.db
+backend/backups/*.meta.json
 .venv/
 node_modules/
 frontend/node_modules/
@@ -10,3 +17,6 @@ frontend/dist/
 ml/artifacts/*.joblib
 reports/*
 !reports/.gitkeep
+scratch/
+.coverage
+htmlcov/
