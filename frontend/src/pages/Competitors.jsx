@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import CompetitorTable from "../components/CompetitorTable.jsx";
 import EvidencePanel from "../components/EvidencePanel.jsx";
 import LoadingState from "../components/LoadingState.jsx";
@@ -5,7 +6,19 @@ import useReport from "../hooks/useReport.js";
 
 export default function Competitors() {
   const { data, error } = useReport();
-  if (error) return <p className="error" role="alert">{error}</p>;
+  if (error) {
+    return (
+      <div className="callout" style={{ borderLeftColor: "var(--risk)", background: "#fbeeed", margin: "1.5rem 0" }}>
+        <h3 style={{ color: "var(--risk)", margin: "0 0 0.5rem" }}>Unable to load competitors</h3>
+        <p style={{ margin: "0 0 1rem" }}>{error}</p>
+        <div className="actions">
+          <Link to="/dashboard" className="btn small">Go to Home</Link>
+          <Link to="/saved" className="btn small ghost">View My Reports</Link>
+          <Link to="/new" className="btn small ghost">Understand My Idea</Link>
+        </div>
+      </div>
+    );
+  }
   if (!data) return <LoadingState label="Loading competitors" />;
 
   const c = data.competitors || {};

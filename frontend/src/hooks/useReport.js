@@ -21,7 +21,14 @@ export default function useReport() {
         localStorage.setItem("ff_last_report", id);
         setReport(r);
       })
-      .catch((e) => live && setError(e.message));
+      .catch((e) => {
+        if (!live) return;
+        const msg = e.message || "Failed to load report.";
+        if (msg.includes("404") || msg.toLowerCase().includes("not found")) {
+          localStorage.removeItem("ff_last_report");
+        }
+        setError(msg);
+      });
     return () => { live = false; };
   }, [id]);
 

@@ -26,13 +26,27 @@ except ImportError:
 
 EnvironmentType = Literal["development", "staging", "production", "test"]
 
+_project_root = Path(__file__).resolve().parents[3]
+
+
+def _resolve_database_url(raw_url: str, root_dir: Path) -> str:
+    """Ensures relative SQLite paths always resolve unambiguously to project ROOT."""
+    if raw_url.startswith("sqlite:///./") or (raw_url.startswith("sqlite:///") and not raw_url.startswith("sqlite:////")):
+        rel = raw_url[len("sqlite:///"):]
+        if rel.startswith("./"):
+            rel = rel[2:]
+        p = Path(rel)
+        if not p.is_absolute():
+            return f"sqlite:///{(root_dir / p).resolve().as_posix()}"
+    return raw_url
+
 
 class Settings:
     """Centralized application configuration with safe defaults and validation."""
 
     # Project Paths
     BACKEND_DIR: Path = Path(__file__).resolve().parents[2]
-    ROOT: Path = Path(__file__).resolve().parents[3]
+    ROOT: Path = _project_root
 
     # Application Identity
     APP_NAME: str = os.getenv("APP_NAME", "FounderForge AI 2.0")
@@ -47,7 +61,10 @@ class Settings:
     DEBUG: bool = os.getenv("DEBUG", _default_debug).lower() in ("true", "1", "yes")
 
     # Database Configuration & Reliability (Phase 4.3)
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./founderforge.db")
+    DATABASE_URL: str = _resolve_database_url(
+        os.getenv("DATABASE_URL", "sqlite:///./founderforge.db"),
+        _project_root,
+    )
     DB_POOL_PRE_PING: bool = os.getenv("DB_POOL_PRE_PING", "true").lower() in ("true", "1", "yes")
     DB_ECHO: bool = os.getenv("DB_ECHO", "false").lower() in ("true", "1", "yes")
     DB_TIMEOUT_SECONDS: float = float(os.getenv("DB_TIMEOUT_SECONDS", "10.0"))

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
 import LoadingState from "../components/LoadingState.jsx";
 import useReport from "../hooks/useReport.js";
@@ -30,7 +31,19 @@ export default function FinancialForecast() {
     return () => clearTimeout(t);
   }, [inputs]);
 
-  if (error) return <p className="error" role="alert">{error}</p>;
+  if (error) {
+    return (
+      <div className="callout" style={{ borderLeftColor: "var(--risk)", background: "#fbeeed", margin: "1.5rem 0" }}>
+        <h3 style={{ color: "var(--risk)", margin: "0 0 0.5rem" }}>Unable to load financial plan</h3>
+        <p style={{ margin: "0 0 1rem" }}>{error}</p>
+        <div className="actions">
+          <Link to="/dashboard" className="btn small">Go to Home</Link>
+          <Link to="/saved" className="btn small ghost">View My Reports</Link>
+          <Link to="/new" className="btn small ghost">Understand My Idea</Link>
+        </div>
+      </div>
+    );
+  }
   if (!data || !inputs || !result) return <LoadingState label="Calculating financial projections" />;
 
   const fin = data.financial || {};
