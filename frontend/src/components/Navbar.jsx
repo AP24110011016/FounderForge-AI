@@ -8,8 +8,11 @@ export default function Navbar() {
         FounderForge
       </Link>
       <nav>
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/new" className="btn small">Validate an idea</Link>
+        <Link to="/dashboard">Home</Link>
+        <Link to="/saved">My Reports</Link>
+        <Link to="/feedback">Share Feedback</Link>
+        <Link to="/settings">Settings</Link>
+        <Link to="/new" className="btn small">Understand My Idea</Link>
       </nav>
     </header>
   );

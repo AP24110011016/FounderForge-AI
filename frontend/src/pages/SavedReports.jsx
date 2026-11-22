@@ -21,11 +21,18 @@ export default function SavedReports() {
   };
 
   if (error) return <p className="error" role="alert">{error}</p>;
-  if (!reports) return <LoadingState label="Loading saved reports" />;
+  if (!reports) return <LoadingState label="Loading your reports" />;
   return (
     <>
-      <h1>Saved reports</h1>
-      {reports.length === 0 && <p className="empty-state">Nothing saved yet. <Link to="/new">Validate an idea</Link>.</p>}
+      <h1>My Reports</h1>
+      <p className="muted">
+        Browse your previous startup analysis reports, check past evaluations, and download summary documents.
+      </p>
+      {reports.length === 0 && (
+        <p className="empty-state">
+          No reports saved yet. Start by describing your startup idea to generate your first analysis. <Link to="/new">Understand My Idea</Link>.
+        </p>
+      )}
       <div className="list">
         {reports.map((r) => (
           <div key={r.id} className="row">
@@ -35,7 +42,7 @@ export default function SavedReports() {
             </Link>
             <span className="row-actions">
               <span className={`score ${tone(r.overall_score)}`}>{Math.round(r.overall_score)}</span>
-              <button className="btn small ghost" onClick={() => download(r)}>Download Markdown</button>
+              <button className="btn small ghost" onClick={() => download(r)}>Download Summary (Markdown)</button>
             </span>
           </div>
         ))}

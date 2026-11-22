@@ -10,6 +10,8 @@ import Competitors from "./pages/Competitors.jsx";
 import FinancialForecast from "./pages/FinancialForecast.jsx";
 import StartupRoadmap from "./pages/StartupRoadmap.jsx";
 import SavedReports from "./pages/SavedReports.jsx";
+import Feedback from "./pages/Feedback.jsx";
+import Settings from "./pages/Settings.jsx";
 
 function Shell({ children }) {
   return (
@@ -36,6 +38,8 @@ export default function App() {
       <Route path="/reports/:id/competitors" element={wrap(<Competitors />)} />
       <Route path="/reports/:id/forecast" element={wrap(<FinancialForecast />)} />
       <Route path="/reports/:id/roadmap" element={wrap(<StartupRoadmap />)} />
+      <Route path="/feedback" element={wrap(<Feedback />)} />
+      <Route path="/settings" element={wrap(<Settings />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

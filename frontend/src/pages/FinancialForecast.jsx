@@ -55,33 +55,45 @@ export default function FinancialForecast() {
 
   return (
     <>
-      <h1>Financial Intelligence & Projections</h1>
+      <h1>Financial Plan</h1>
       <p className="muted">
-        Separates Starting Budget, Setup Capital, 3-Month Working Capital Reserve, and Ongoing Monthly Opex.
+        What might it cost and earn? Clearly separates starting investment, one-time setup costs, a 3-month safety buffer (working capital reserve), and ongoing monthly expenses.
       </p>
 
       {/* Break-Even & Unit Economics Summary */}
       {fin.unit_economics && (
-        <div className="summary-cards" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+        <div className="summary-cards" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
           <div className="summary-card">
             <h4>Break-Even Target</h4>
             <div className="val">{fin.unit_economics.breakeven_units || fin.unit_economics.breakeven_customers} {fin.unit_economics.unit_label || "units"}</div>
             <div className="sub">{fmt(fin.unit_economics.breakeven_monthly_revenue)}/mo revenue</div>
+            <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+              The sales volume at which your revenue covers all costs.
+            </p>
           </div>
           <div className="summary-card">
             <h4>Capital Recovery Payback</h4>
             <div className="val">{fin.unit_economics.capital_recovery_period}</div>
             <div className="sub">From operational net cashflow</div>
+            <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+              Estimated time to recover your setup investment from profits.
+            </p>
           </div>
           <div className="summary-card">
             <h4>Gross Margin</h4>
             <div className="val">{fin.unit_economics.gross_margin_pct}%</div>
             <div className="sub">Direct COGS: {fin.unit_economics.cogs_rate_pct}%</div>
+            <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+              The amount remaining from each sale after direct product costs.
+            </p>
           </div>
           <div className="summary-card">
             <h4>Monthly Net Profit</h4>
             <div className="val">{fmt(fin.unit_economics.monthly_net_profit)}</div>
             <div className="sub">Net Margin: {fin.unit_economics.net_margin_pct}%</div>
+            <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+              Estimated profit remaining each month after all overhead.
+            </p>
           </div>
         </div>
       )}
@@ -89,16 +101,19 @@ export default function FinancialForecast() {
       {/* Capital Architecture Overview */}
       {fin.initial_investment && (
         <section className="card">
-          <h2>Initial Capital Architecture</h2>
+          <h2>Initial Startup Capital Architecture</h2>
+          <p className="muted">
+            Shows how much money is needed before opening, plus a 3-month reserve to stay safe.
+          </p>
           <div className="grid two">
             <div>
               <p>Starting Available Budget: <strong>{fmt(fin.starting_budget)}</strong></p>
-              <p>One-Time Setup Capital (Capex): <strong>{fmt(fin.initial_investment.total_setup_capital)}</strong></p>
-              <p>3-Month Working Capital Reserve: <strong>{fmt(fin.initial_investment.working_capital_reserve_3m)}</strong></p>
-              <p>Total Setup & Reserve: <strong>{fmt(fin.initial_investment.total_initial_investment)}</strong></p>
+              <p>One-Time Setup Costs (Capex): <strong>{fmt(fin.initial_investment.total_setup_capital)}</strong></p>
+              <p>3-Month Safety Buffer (Working Capital): <strong>{fmt(fin.initial_investment.working_capital_reserve_3m)}</strong></p>
+              <p>Total Capital Needed to Start: <strong>{fmt(fin.initial_investment.total_initial_investment)}</strong></p>
             </div>
             <div>
-              <p>Capital Status: <span className={`badge ${fin.initial_investment.capital_difference >= 0 ? "good" : "risk"}`}>{fin.initial_investment.capital_status}</span></p>
+              <p>Budget Status: <span className={`badge ${fin.initial_investment.capital_difference >= 0 ? "good" : "risk"}`}>{fin.initial_investment.capital_status}</span></p>
               <p className="hint">{fin.initial_investment.recommendation}</p>
             </div>
           </div>
@@ -108,12 +123,12 @@ export default function FinancialForecast() {
       {/* Revenue Formula & Unit Economics */}
       {fin.unit_economics && (
         <section className="card">
-          <h2>Business Model Revenue & Economics</h2>
+          <h2>Business Model & Monthly Unit Economics</h2>
           <dl className="facts">
             <div><dt>Pricing Metric</dt><dd>{fin.unit_economics.price_label}</dd></div>
             <div><dt>Paying Volume</dt><dd>{fin.unit_economics.paying_units} {fin.unit_economics.unit_label}</dd></div>
-            <div><dt>Estimated Gross Revenue</dt><dd className="strong">{fmt(fin.unit_economics.monthly_gross_revenue)}</dd></div>
-            <div><dt>Monthly Fixed Opex</dt><dd>{fmt(fin.unit_economics.monthly_fixed_expenses)}</dd></div>
+            <div><dt>Estimated Monthly Revenue</dt><dd className="strong">{fmt(fin.unit_economics.monthly_gross_revenue)}</dd></div>
+            <div><dt>Monthly Fixed Expenses</dt><dd>{fmt(fin.unit_economics.monthly_fixed_expenses)}</dd></div>
           </dl>
           <p className="muted"><strong>Formula:</strong> {fin.unit_economics.revenue_formula_explanation}</p>
         </section>

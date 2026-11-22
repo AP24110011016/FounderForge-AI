@@ -15,7 +15,7 @@ export default function ScoreCard({ dim }) {
       <EvidencePanel evidence={dim.evidence} assumptions={dim.assumptions} />
       {dim.next_steps?.length > 0 && (
         <div className="next">
-          <h4>What to do next</h4>
+          <h4>What Should I Do Next?</h4>
           <ul>{dim.next_steps.map((s, i) => <li key={i}>{s}</li>)}</ul>
         </div>
       )}

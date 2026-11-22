@@ -32,4 +32,8 @@ export const api = {
   scenario: (body) => request("/forecasts/scenario", { method: "POST", body: JSON.stringify(body) }),
   login: (email, password) => request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   register: (email, password) => request("/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
+  me: () => request("/auth/me"),
+  logout: () => request("/auth/logout", { method: "POST" }),
+  submitFeedback: (payload) => request("/feedback", { method: "POST", body: JSON.stringify(payload) }),
+  myFeedback: () => request("/feedback/my"),
 };

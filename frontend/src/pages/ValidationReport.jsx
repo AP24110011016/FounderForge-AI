@@ -94,13 +94,13 @@ export default function ValidationReport() {
         </div>
       </div>
 
-      {/* CATEGORY MISMATCH WARNING BANNER */}
+      {/* CATEGORY MISMATCH HELPFUL BANNER */}
       {(cls.is_category_mismatched || top.is_category_mismatched) && (
         <div className="callout" style={{ borderLeft: "4px solid #f59e0b", background: "rgba(245, 158, 11, 0.08)", margin: "1rem 0" }}>
-          <h4 style={{ color: "#d97706", margin: "0 0 0.25rem" }}>⚠️ Category Divergence Detected</h4>
+          <h4 style={{ color: "#d97706", margin: "0 0 0.25rem" }}>💡 Note on Business Category</h4>
           <p style={{ margin: 0 }}>
-            <strong>Founder Selected:</strong> {cls.founder_selected_industry || idea.user_industry || idea.industry || top.founder_selected_industry} |{" "}
-            <strong>AI Inferred:</strong> {cls.ai_validated_industry || cls.primary_industry || top.ai_validated_industry}
+            <strong>You Selected:</strong> {cls.founder_selected_industry || idea.user_industry || idea.industry || top.founder_selected_industry} |{" "}
+            <strong>Analysis Suggests:</strong> {cls.ai_validated_industry || cls.primary_industry || top.ai_validated_industry}
           </p>
           <p style={{ margin: "0.35rem 0 0", fontSize: "0.9rem", color: "var(--text)" }}>
             {cls.category_mismatch_reason || top.category_mismatch_reason}
@@ -108,56 +108,72 @@ export default function ValidationReport() {
         </div>
       )}
 
-      {/* TOP 5 SUMMARY CARDS */}
+      {/* TOP 5 SUMMARY CARDS WITH PLAIN-LANGUAGE EXPLANATIONS */}
       <div className="summary-cards">
         <div className="summary-card">
           <h4>Feasibility Score</h4>
           <div className={`val ${tone(v.overall_score || 70)}`}>{v.overall_score || 0}/100</div>
           <div className="sub">{v.feasibility_status || v.verdict || "Viable with targeted validation"}</div>
+          <p className="hint" style={{ marginTop: "0.35rem", fontSize: "0.8rem" }}>
+            How practical your idea appears based on verified facts and assumptions. (Not a probability of success.)
+          </p>
         </div>
         <div className="summary-card">
           <h4>Initial Setup & Runway</h4>
           <div className="val">{fmtCurr(top.initial_investment || fin.initial_investment?.total_initial_investment)}</div>
           <div className="sub">{top.budget_status || "Capex + 3-Mo Working Capital"}</div>
+          <p className="hint" style={{ marginTop: "0.35rem", fontSize: "0.8rem" }}>
+            One-time equipment/setup costs plus 3 months of operating expenses.
+          </p>
         </div>
         <div className="summary-card">
           <h4>Est. Monthly Revenue</h4>
           <div className="val">{fmtCurr(top.monthly_revenue || fin.unit_economics?.monthly_gross_revenue)}</div>
           <div className="sub">{fin.unit_economics?.revenue_formula_explanation || "Steady-state volume"}</div>
+          <p className="hint" style={{ marginTop: "0.35rem", fontSize: "0.8rem" }}>
+            Estimated monthly revenue at targeted customer volume.
+          </p>
         </div>
         <div className="summary-card">
           <h4>Est. Monthly Net Profit</h4>
           <div className="val">{fmtCurr(top.monthly_net_profit || fin.unit_economics?.monthly_net_profit)}</div>
           <div className="sub">{top.net_margin_pct ?? fin.unit_economics?.net_margin_pct ?? 25}% net profit margin</div>
+          <p className="hint" style={{ marginTop: "0.35rem", fontSize: "0.8rem" }}>
+            Estimated money remaining each month after paying all overhead.
+          </p>
         </div>
         <div className="summary-card">
           <h4>Break-Even Target</h4>
           <div className="val">{top.breakeven_units || fin.unit_economics?.breakeven_units || 0} {fin.unit_economics?.unit_label || "units"}</div>
           <div className="sub">Payback: {top.breakeven_period || fin.unit_economics?.capital_recovery_period || "6–8 months"}</div>
+          <p className="hint" style={{ marginTop: "0.35rem", fontSize: "0.8rem" }}>
+            Sales volume needed each month so revenue covers costs.
+          </p>
         </div>
       </div>
 
       {/* NAVIGATION TABS */}
       <div className="tabs">
-        <button className={`tab-btn ${activeTab === "all" ? "active" : ""}`} onClick={() => setActiveTab("all")}>All Modules</button>
-        <button className={`tab-btn ${activeTab === "overview" ? "active" : ""}`} onClick={() => setActiveTab("overview")}>Feasibility Overview</button>
-        <button className={`tab-btn ${activeTab === "classification" ? "active" : ""}`} onClick={() => setActiveTab("classification")}>AI Classification</button>
-        <button className={`tab-btn ${activeTab === "city" ? "active" : ""}`} onClick={() => setActiveTab("city")}>City Intelligence</button>
-        <button className={`tab-btn ${activeTab === "market" ? "active" : ""}`} onClick={() => setActiveTab("market")}>Market & Sizing</button>
+        <button className={`tab-btn ${activeTab === "all" ? "active" : ""}`} onClick={() => setActiveTab("all")}>All Sections</button>
+        <button className={`tab-btn ${activeTab === "overview" ? "active" : ""}`} onClick={() => setActiveTab("overview")}>Startup Overview</button>
+        <button className={`tab-btn ${activeTab === "classification" ? "active" : ""}`} onClick={() => setActiveTab("classification")}>Understand My Idea</button>
+        <button className={`tab-btn ${activeTab === "city" ? "active" : ""}`} onClick={() => setActiveTab("city")}>Launch City</button>
+        <button className={`tab-btn ${activeTab === "market" ? "active" : ""}`} onClick={() => setActiveTab("market")}>Market Research</button>
         <button className={`tab-btn ${activeTab === "competitors" ? "active" : ""}`} onClick={() => setActiveTab("competitors")}>Competitors</button>
-        <button className={`tab-btn ${activeTab === "financial" ? "active" : ""}`} onClick={() => setActiveTab("financial")}>Financial Intelligence</button>
-        <button className={`tab-btn ${activeTab === "stress" ? "active" : ""}`} onClick={() => setActiveTab("stress")}>Stress Testing</button>
-        <button className={`tab-btn ${activeTab === "swot" ? "active" : ""}`} onClick={() => setActiveTab("swot")}>SWOT & Risks</button>
-        <button className={`tab-btn ${activeTab === "roadmap" ? "active" : ""}`} onClick={() => setActiveTab("roadmap")}>Execution Roadmap</button>
-        <button className={`tab-btn ${activeTab === "evidence" ? "active" : ""}`} onClick={() => setActiveTab("evidence")}>Evidence Registry</button>
+        <button className={`tab-btn ${activeTab === "financial" ? "active" : ""}`} onClick={() => setActiveTab("financial")}>Financial Plan</button>
+        <button className={`tab-btn ${activeTab === "stress" ? "active" : ""}`} onClick={() => setActiveTab("stress")}>Stress Test</button>
+        <button className={`tab-btn ${activeTab === "swot" ? "active" : ""}`} onClick={() => setActiveTab("swot")}>Risks to Consider</button>
+        <button className={`tab-btn ${activeTab === "roadmap" ? "active" : ""}`} onClick={() => setActiveTab("roadmap")}>What Should I Do Next?</button>
+        <button className={`tab-btn ${activeTab === "evidence" ? "active" : ""}`} onClick={() => setActiveTab("evidence")}>Data Sources</button>
       </div>
 
       {/* SECTION 1: FEASIBILITY OVERVIEW */}
       {isTab("overview") && (
         <section className="card">
-          <h2>1. Multi-Dimensional Explainable Feasibility Scorecard</h2>
+          <h2>1. Is My Idea Possible? (Feasibility Scorecard)</h2>
           <p className="muted">
-            Evaluation across 5 core pillars. Evidence coverage: <strong>{v.evidence_coverage_pct}%</strong> | Confidence: <strong>{v.confidence_level}</strong>.
+            An assessment of how practical your startup idea appears based on available evidence and assumptions. It is not a probability of success.
+            Evidence coverage: <strong>{v.evidence_coverage_pct}%</strong> | Confidence: <strong>{v.confidence_level}</strong>.
           </p>
           <RadarChart dimensions={v.dimensions || []} />
           <div className="grid">
@@ -182,9 +198,9 @@ export default function ValidationReport() {
       {/* SECTION 2: AI CLASSIFICATION */}
       {isTab("classification") && (
         <section className="card">
-          <h2>2. Automatic AI Startup Classification & Taxonomy</h2>
+          <h2>2. Understand My Idea & Business Model</h2>
           <p className="muted">
-            Strictly distinguishes Economic Buyer, End User, and Product Type without false substring matches.
+            What type of business is this, who pays for it, and how does it make money? Clearly distinguishes between who makes the purchase decision (economic buyer) and who uses the product day-to-day (end user).
           </p>
           <div className="table-wrap">
             <table>
@@ -294,9 +310,10 @@ export default function ValidationReport() {
       {/* SECTION 6b: STARTUP STRESS-TESTING & SENSITIVITY SIMULATION */}
       {(isTab("financial") || isTab("stress")) && stress.macro_scenarios?.length > 0 && (
         <section className="card">
-          <h2>6b. Startup Stress-Testing & Capital Sensitivity Simulation</h2>
+          <h2>6b. Scenario Testing & Stress Simulation</h2>
           <p className="muted">
-            Macroeconomic scenarios and granular sensitivity shocks testing cash runway, burn rate, and survival probability under adverse conditions.
+            What happens if things go wrong? Tests how well the business can survive negative financial scenarios (like a 25% revenue drop or 15% cost inflation).
+            Downside Resilience indicates how well the business may withstand these challenges.
           </p>
 
           {stress.summary_narrative && (
@@ -410,9 +427,9 @@ export default function ValidationReport() {
       {/* SECTION 3: CITY INTELLIGENCE */}
       {isTab("city") && (
         <section className="card">
-          <h2>3. City Intelligence & Hyperlocal Suitability</h2>
+          <h2>3. Launch City & Local Market Suitability</h2>
           <p className="muted">
-            Location-specific analysis using official administrative guidelines and local cost indices without maps or GPS.
+            How well-suited is your chosen launch city for this type of business? Analyzes local population, purchasing power, customer demand, and local operating overheads without needing maps or GPS.
           </p>
           <div className="table-wrap">
             <table>
@@ -474,40 +491,51 @@ export default function ValidationReport() {
       {/* SECTION 4: MARKET RESEARCH */}
       {isTab("market") && (
         <section className="card">
-          <h2>4. Market Research & Defensible TAM / SAM / SOM Sizing</h2>
-          <p className="muted">{mkt.market_opportunity_summary}</p>
+          <h2>4. Market Research & Market Size (TAM / SAM / SOM)</h2>
+          <p className="muted">
+            How large could the business opportunity be? Hierarchical market sizing breaks down the total market potential down to your realistic first-year goals.
+          </p>
 
           <div className="summary-cards" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
             <div className="summary-card">
               <h4>Total Addressable Market (TAM)</h4>
               <div className="val">{mkt.tam_sam_som?.tam?.estimate || "N/A"}</div>
               <div className="sub">{mkt.tam_sam_som?.tam?.calculation_formula}</div>
+              <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+                The total market opportunity if your business could serve the entire relevant market.
+              </p>
             </div>
             <div className="summary-card">
-              <h4>Serviceable Addressable (SAM)</h4>
+              <h4>Serviceable Available Market (SAM)</h4>
               <div className="val">{mkt.tam_sam_som?.sam?.estimate || "N/A"}</div>
               <div className="sub">{mkt.tam_sam_som?.sam?.calculation_formula}</div>
+              <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+                The portion of the market your business can realistically target in your geography.
+              </p>
             </div>
             <div className="summary-card">
-              <h4>Serviceable Obtainable (SOM)</h4>
+              <h4>Serviceable Obtainable Market (SOM)</h4>
               <div className="val">{mkt.tam_sam_som?.som?.estimate || "N/A"}</div>
               <div className="sub">{mkt.tam_sam_som?.som?.calculation_formula}</div>
+              <p className="hint" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>
+                The portion you may realistically capture based on your current plans and resources.
+              </p>
             </div>
           </div>
 
           <div style={{ fontSize: "0.85rem", color: "var(--muted)", margin: "0.75rem 0" }}>
-            <strong>Source Citation:</strong> {mkt.tam_sam_som?.source_citation} ({mkt.tam_sam_som?.retrieval_date})
+            <strong>Data Sources:</strong> {mkt.tam_sam_som?.source_citation} ({mkt.tam_sam_som?.retrieval_date})
           </div>
 
           {mkt.customer_persona?.stakeholder_breakdown && (
             <div className="callout" style={{ marginTop: "1rem" }}>
-              <h4>Stakeholder Persona Segmentation</h4>
-              <p><strong>Economic Buyer:</strong> {mkt.customer_persona.stakeholder_breakdown.economic_buyer}</p>
-              <p><strong>Primary End User:</strong> {mkt.customer_persona.stakeholder_breakdown.primary_user}</p>
+              <h4>Who Is Involved in the Purchase Decision?</h4>
+              <p><strong>Economic Buyer (Who Pays):</strong> {mkt.customer_persona.stakeholder_breakdown.economic_buyer}</p>
+              <p><strong>Primary End User (Who Uses It):</strong> {mkt.customer_persona.stakeholder_breakdown.primary_user}</p>
               {mkt.customer_persona.stakeholder_breakdown.clinical_user && (
-                <p><strong>Clinical Practitioner:</strong> {mkt.customer_persona.stakeholder_breakdown.clinical_user}</p>
+                <p><strong>Practitioner / Specialist:</strong> {mkt.customer_persona.stakeholder_breakdown.clinical_user}</p>
               )}
-              <p><strong>End Beneficiary:</strong> {mkt.customer_persona.stakeholder_breakdown.end_beneficiary}</p>
+              <p><strong>End Beneficiary (Who Benefits):</strong> {mkt.customer_persona.stakeholder_breakdown.end_beneficiary}</p>
             </div>
           )}
         </section>
@@ -518,8 +546,10 @@ export default function ValidationReport() {
       {/* SECTION 5: COMPETITORS */}
       {isTab("competitors") && (
         <section className="card">
-          <h2>5. Competitor Intelligence & Alternative Solutions</h2>
-          <p className="muted">{comp.method_note}</p>
+          <h2>5. Competitors & Alternative Solutions</h2>
+          <p className="muted">
+            Who else is solving this problem? Identifies direct competitors, indirect alternatives, and how your startup can differentiate.
+          </p>
 
           {!comp.has_sufficient_verified_data && (
             <div className="callout" style={{ borderLeftColor: "var(--assume)", marginBottom: "1rem" }}>
@@ -599,15 +629,15 @@ export default function ValidationReport() {
       {/* SECTION 6: FINANCIAL INTELLIGENCE */}
       {isTab("financial") && (
         <section className="card">
-          <h2>6. Financial Intelligence & Consistent Projections</h2>
+          <h2>6. Financial Plan & Projections</h2>
           <p className="muted">
-            Separates Starting Budget, Setup Capital, 3-Month Working Capital Reserve, and Ongoing Monthly Opex.
+            What might it cost and earn? Clearly separates Starting Budget, One-Time Setup Costs, 3-Month Safety Buffer (Working Capital Reserve), and Ongoing Monthly Expenses.
           </p>
 
           <div className="grid two">
             {/* Setup & Working Capital */}
             <div className="card" style={{ margin: 0 }}>
-              <h4>Initial Capital Architecture</h4>
+              <h4>Initial Startup Capital Architecture</h4>
               <p>Starting Available Budget: <strong>{fmtCurr(fin.starting_budget)}</strong></p>
               <div className="table-wrap">
                 <table>
@@ -758,8 +788,10 @@ export default function ValidationReport() {
       {/* SECTION 7: SWOT */}
       {isTab("swot") && (
         <section className="card">
-          <h2>7. Strategic SWOT Analysis & Quantified Risk Matrix</h2>
-          <p className="muted">Every insight distinguishes between Evidence-Backed Facts and Strategic Hypotheses.</p>
+          <h2>7. Risks to Consider & Strategic SWOT</h2>
+          <p className="muted">
+            What could go wrong? Key strengths, weaknesses, opportunities, and quantified risk indicators. Distinguishes between verified evidence and assumptions.
+          </p>
 
           <div className="grid two">
             <div className="score-card" style={{ borderColor: "var(--evidence)" }}>
@@ -844,9 +876,9 @@ export default function ValidationReport() {
       {/* SECTION 8: ROADMAP */}
       {isTab("roadmap") && (
         <section className="card">
-          <h2>8. Personalized Execution Roadmap (30 / 60 / 90 / 180 Days)</h2>
+          <h2>8. What Should I Do Next? (Execution Roadmap)</h2>
           <p className="muted">
-            Milestones and tasks tailored specifically to {cls.sub_industry || cls.primary_industry} without unrelated tasks.
+            Your personalized step-by-step action plan organized into 30, 60, 90, and 180-day execution milestones. Know exactly what to do, what it will cost, and what outcome to expect.
           </p>
           <ol className="timeline">
             {roadmap.map((phase, pIdx) => (
@@ -881,9 +913,9 @@ export default function ValidationReport() {
       {/* SECTION 9: EVIDENCE REGISTRY */}
       {isTab("evidence") && (
         <section className="card">
-          <h2>9. Central Evidence Registry & Verifiable Data Audit</h2>
+          <h2>9. Data Sources & Verified Evidence</h2>
           <p className="muted">
-            Explicit provenance tracking separating Verified External Data, Founder Inputs, Historical Benchmarks, and Strategic Hypotheses. Zero hallucinated claims.
+            Where did this information come from? Complete provenance tracking separating Verified External Data, Founder Inputs, Historical Benchmarks, and Model Estimates.
           </p>
 
           <div className="summary-cards" style={{ margin: "1rem 0" }}>
@@ -956,12 +988,12 @@ export default function ValidationReport() {
       {/* FOOTER ACTIONS */}
       <p className="muted small-print">{v.method_note} {data.disclaimer}</p>
       <div className="actions">
-        <button className="btn" onClick={download}>Download Markdown Report</button>
-        <button className="btn ghost" onClick={handlePrint}>Print / Export PDF</button>
-        <Link className="btn ghost" to={`/reports/${id}/market`}>Market Sizing</Link>
-        <Link className="btn ghost" to={`/reports/${id}/competitors`}>Competitor Analysis</Link>
-        <Link className="btn ghost" to={`/reports/${id}/forecast`}>Interactive Financials</Link>
-        <Link className="btn ghost" to={`/reports/${id}/roadmap`}>Execution Roadmap</Link>
+        <button className="btn" onClick={download}>Download Summary (Markdown)</button>
+        <button className="btn ghost" onClick={handlePrint}>Print / Save as PDF</button>
+        <Link className="btn ghost" to={`/reports/${id}/market`}>Market Research</Link>
+        <Link className="btn ghost" to={`/reports/${id}/competitors`}>Competitors</Link>
+        <Link className="btn ghost" to={`/reports/${id}/forecast`}>Financial Plan</Link>
+        <Link className="btn ghost" to={`/reports/${id}/roadmap`}>What Should I Do Next?</Link>
       </div>
     </>
   );

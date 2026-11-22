@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
 
 const STAGES = [
-  "Understanding startup idea",
-  "Identifying business category",
-  "Analyzing selected location",
-  "Researching market opportunity",
-  "Discovering competitors",
-  "Evaluating business feasibility",
-  "Calculating investment and profitability",
-  "Generating execution roadmap",
-  "Preparing final report",
+  "Understanding your startup idea",
+  "Identifying what type of business this is",
+  "Analyzing your launch location",
+  "Estimating market size and customer demand",
+  "Finding potential competitors",
+  "Checking practical feasibility (Is this idea possible?)",
+  "Calculating costs, revenue, and break-even point",
+  "Creating your step-by-step action plan",
+  "Preparing your final startup report",
 ];
 
 const BUDGET_PRESETS = [
@@ -179,7 +179,16 @@ export default function IdeaSubmission() {
       }, 500);
     } catch (err) {
       if (stageTimerRef.current) clearInterval(stageTimerRef.current);
-      setError(err.message || "Failed to analyze startup. Please check details and try again.");
+      const msg = err.message || "";
+      let userFriendlyMsg = "We couldn't analyze this startup idea. Please check your inputs and try again.";
+      if (msg.toLowerCase().includes("classification")) {
+        userFriendlyMsg = "We couldn't identify the type of business from this description. Try adding more details about what you are building.";
+      } else if (msg.toLowerCase().includes("market")) {
+        userFriendlyMsg = "There isn't enough reliable market information to estimate this confidently. Try refining your launch city or category.";
+      } else if (msg) {
+        userFriendlyMsg = msg;
+      }
+      setError(userFriendlyMsg);
       setBusy(false);
     }
   };
@@ -187,9 +196,9 @@ export default function IdeaSubmission() {
   if (busy) {
     return (
       <div className="stage-box" role="status" aria-live="polite">
-        <h2>Analyzing Your Startup Idea</h2>
+        <h2>Your startup analysis is being prepared</h2>
         <p className="muted">
-          Running ML classification, Crunchbase benchmarking, city intelligence, and financial projections...
+          Estimating market opportunity, costs, competitors, and practical next steps...
         </p>
         <div className="stage-list">
           {STAGES.map((s, idx) => {
@@ -213,28 +222,28 @@ export default function IdeaSubmission() {
 
   return (
     <form onSubmit={submit} className="form" style={{ maxWidth: 720 }}>
-      <h1>Analyze Your Startup Idea</h1>
+      <h1>Understand My Idea</h1>
       <p className="muted">
-        FounderForge AI 2.0 validates business feasibility, city suitability, investment runway,
-        profitability, and generates a personalized execution roadmap.
+        Start by describing your startup idea. FounderForge will help you understand its market,
+        finances, competitors and potential challenges. You can start with a simple description — no technical or business background needed.
       </p>
 
       {/* STEP 1: STARTUP IDEA */}
       <fieldset>
-        <legend>1. Startup Idea</legend>
+        <legend>1. Describe Your Startup Idea</legend>
         <label>
-          Startup Name or Title
+          Startup Name or Working Title
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. ClinicFlow AI - Medical Scheduling & Follow-up SaaS"
+            placeholder="e.g. ClinicFlow - Medical Appointment & Reminder System"
             required
           />
         </label>
 
         <label>
-          Primary Industry / Category (Founder-Guided)
+          What type of business is this? (Industry)
           <select
             value={industry}
             onChange={(e) => setIndustry(e.target.value)}
@@ -246,18 +255,18 @@ export default function IdeaSubmission() {
               </option>
             ))}
           </select>
-          <span className="hint">Founder-selected primary category. Validation AI will verify sub-industry and business model within this domain.</span>
+          <span className="hint">Choose the broad category that best matches your idea. FounderForge will automatically identify the specific sub-category and business model.</span>
         </label>
 
         {!showDetailedFields ? (
           <div>
             <label>
-              Describe your idea in detail
+              Explain your startup idea in simple words
               <textarea
                 rows="4"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="What problem are you solving? How does your product work? Who is your customer?"
+                placeholder="Explain what problem you want to solve, who your customers are, and how your solution works. You can start with a simple description."
                 required={!problem && !solution}
               />
             </label>
@@ -267,31 +276,31 @@ export default function IdeaSubmission() {
                 className="btn ghost small"
                 onClick={() => setShowDetailedFields(true)}
               >
-                + Specify Problem Statement and Proposed Solution Separately
+                + Specify problem and proposed solution separately (optional)
               </button>
             </div>
           </div>
         ) : (
           <div style={{ display: "grid", gap: "0.75rem" }}>
             <label>
-              Concise Problem Statement
+              What problem do your customers face?
               <textarea
                 rows="2"
                 value={problem}
                 onChange={(e) => setProblem(e.target.value)}
                 placeholder="e.g. Standalone clinics suffer 25% patient no-shows and chaotic reception management."
               />
-              <span className="hint">Who struggles with what, and what does it cost them?</span>
+              <span className="hint">Who struggles with this issue, and what does it cost them in time or money?</span>
             </label>
             <label>
-              Concise Proposed Solution
+              How does your product or service solve it?
               <textarea
                 rows="2"
                 value={solution}
                 onChange={(e) => setSolution(e.target.value)}
-                placeholder="e.g. A WhatsApp-integrated AI receptionist that schedules appointments and automates prescription follow-ups."
+                placeholder="e.g. A WhatsApp-integrated assistant that schedules appointments and automates prescription follow-ups."
               />
-              <span className="hint">What is your product, and how does it fix the problem?</span>
+              <span className="hint">What is your product or service, and how does it fix the problem?</span>
             </label>
             <button
               type="button"
@@ -306,9 +315,9 @@ export default function IdeaSubmission() {
 
       {/* STEP 2: LOCATION */}
       <fieldset>
-        <legend>2. Launch Location (Any City in the World)</legend>
+        <legend>2. Where Will You Launch? (City & Region)</legend>
         <p className="hint" style={{ marginTop: 0 }}>
-          Enter any city manually. The system analyzes local population, purchasing power, competitor density, and operating overheads without maps or GPS.
+          Enter any city worldwide. FounderForge analyzes local population, purchasing power, customer demand, and operating costs without needing maps or GPS.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.75rem" }}>
           <label>
@@ -361,6 +370,9 @@ export default function IdeaSubmission() {
       {/* STEP 3: STARTING BUDGET */}
       <fieldset>
         <legend>3. Starting Investment Budget</legend>
+        <p className="hint" style={{ marginTop: 0 }}>
+          How much can you invest to start? This helps determine how long your funds will last (cash runway) and when you could break even.
+        </p>
         <div className="budget-chips">
           {BUDGET_PRESETS.map((p) => (
             <button
@@ -408,12 +420,12 @@ export default function IdeaSubmission() {
       {/* STEP 4: OPTIONAL INFORMATION */}
       <fieldset>
         <legend style={{ cursor: "pointer" }} onClick={() => setShowOptional(!showOptional)}>
-          4. Optional Preferences {showOptional ? "▲" : "▼"}
+          4. Additional Details (Optional) {showOptional ? "▲" : "▼"}
         </legend>
         {showOptional ? (
           <div style={{ display: "grid", gap: "0.85rem" }}>
             <label>
-              Target Customers
+              Who are your target customers?
               <input
                 type="text"
                 value={targetCustomer}
@@ -422,29 +434,29 @@ export default function IdeaSubmission() {
               />
             </label>
             <label>
-              Business Delivery Model
+              How will this business deliver its product or service?
               <select
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value)}
                 style={{ padding: ".55rem .7rem", borderRadius: "6px", border: "1px solid var(--line)" }}
               >
                 <option value="hybrid">Hybrid (Online Platform + Local Ground Operations)</option>
-                <option value="online">Online / Pure Digital (Cloud SaaS, Web/Mobile App)</option>
-                <option value="offline">Offline / Physical (Retail, Kitchen, Workshop, Clinic)</option>
+                <option value="online">Online / Digital (Cloud Platform, Web/Mobile App)</option>
+                <option value="offline">In-Person / Physical (Retail Shop, Kitchen, Workshop, Clinic)</option>
               </select>
             </label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
               <label>
-                Founder Experience
+                Your background or experience
                 <input
                   type="text"
                   value={founderExperience}
                   onChange={(e) => setFounderExperience(e.target.value)}
-                  placeholder="e.g. 3 years software engineering, first-time founder"
+                  placeholder="e.g. First-time founder, 2 years in retail, student"
                 />
               </label>
               <label>
-                Expected Launch Timeline
+                When do you plan to launch?
                 <input
                   type="text"
                   value={launchTimeline}
@@ -454,7 +466,7 @@ export default function IdeaSubmission() {
               </label>
             </div>
             <label>
-              Available Resources / Unfair Advantage
+              Any early advantages or resources?
               <input
                 type="text"
                 value={availableResources}
@@ -465,7 +477,7 @@ export default function IdeaSubmission() {
           </div>
         ) : (
           <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
-            Click to add target customers, business delivery mode, founder background, and timeline (optional).
+            Click to add target customers, delivery mode, background, and launch timeline (optional).
           </p>
         )}
       </fieldset>

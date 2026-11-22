@@ -10,9 +10,9 @@ export default function StartupRoadmap() {
 
   return (
     <>
-      <h1>Personalized Execution Roadmap</h1>
+      <h1>What Should I Do Next?</h1>
       <p className="muted">
-        30 / 60 / 90 / 180-day operational action plan tailored to your business model with explicit objectives, timelines, costs, dependencies, and measurable outcomes.
+        Your personalized step-by-step action plan organized into 30, 60, 90, and 180-day execution milestones. Know exactly what to do, what it will cost, and what outcome to expect.
       </p>
 
       <ol className="timeline">

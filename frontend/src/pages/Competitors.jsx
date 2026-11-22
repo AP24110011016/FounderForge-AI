@@ -14,8 +14,10 @@ export default function Competitors() {
 
   return (
     <>
-      <h1>Competitor Intelligence</h1>
-      <p className="muted">{c.method_note}</p>
+      <h1>Competitors</h1>
+      <p className="muted">
+        Who else is solving this problem? Discover existing alternatives, compare key differences, and explore how your startup can stand out.
+      </p>
 
       {/* Primary Competitor Rows */}
       <CompetitorTable rows={c.rows || []} />
@@ -23,7 +25,7 @@ export default function Competitors() {
       {/* Comparison Matrix */}
       {comparison.length > 0 && (
         <section className="card" style={{ marginTop: "1.5rem" }}>
-          <h2>Strategic Differentiation Matrix</h2>
+          <h2>How Your Startup Stands Out (Differentiation Matrix)</h2>
           <div className="table-wrap">
             <table>
               <thead>
