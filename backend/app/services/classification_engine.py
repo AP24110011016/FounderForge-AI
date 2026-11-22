@@ -11,6 +11,7 @@ Provides rigorous, dynamic multi-facet startup classification across 25+ industr
 - Geographic Dependency & Competitive Landscape Density
 - Ambiguous / Hybrid Idea Handling: Multi-class candidate ranking, rationale, confidence, and missing info
 """
+import copy
 import re
 from typing import Any
 
@@ -1038,6 +1039,30 @@ def _extract_concise_problem_and_solution(
     return clean_p[:200], clean_s[:200]
 
 
+# ==============================================================================
+# PHASE 4.5 PERFORMANCE OPTIMIZATIONS: PRECOMPILED REGEXES & IN-MEMORY CACHE
+# ==============================================================================
+
+_PRECOMPILED_CATEGORY_PATTERNS: dict[str, list[re.Pattern]] = {
+    key: [re.compile(r"\b" + re.escape(kw) + r"\b") for kw in spec["keywords"]]
+    for key, spec in CATEGORY_TAXONOMY.items()
+}
+
+_RE_SAAS = re.compile(r"\b(saas|software|dashboard|api|cloud|crm|workflow|portal|analytics|simulation|intelligence|validation|stress-testing|testing platform)\b")
+_RE_MKT = re.compile(r"\b(marketplace|aggregator|peer-to-peer|two-sided|p2p|commission|transaction|connects.*with|brokers)\b")
+_RE_ECOM = re.compile(r"\b(ecommerce|e-commerce|d2c|store|shop|selling|products|brand)\b")
+_RE_HW = re.compile(r"\b(hardware|iot|device|sensor|machine|manufacturing|industrial|cnc)\b")
+_RE_MOBILE_APP = re.compile(r"\b(mobile app|ios app|android app|playstore|app store)\b")
+
+_CLASSIFICATION_CACHE: dict[tuple, dict[str, Any]] = {}
+_MAX_CLASSIFICATION_CACHE = 1024
+
+
+def clear_classification_cache() -> None:
+    """Clears the in-memory classification cache (used in testing and benchmarks)."""
+    _CLASSIFICATION_CACHE.clear()
+
+
 def classify_startup_idea(
     text: Any,
     user_title: str = "",
@@ -1060,6 +1085,16 @@ def classify_startup_idea(
     else:
         text_str = str(text or "")
 
+    cache_key = (
+        text_str.strip(),
+        user_title.strip(),
+        user_problem.strip(),
+        user_solution.strip(),
+        user_industry.strip(),
+    )
+    if cache_key in _CLASSIFICATION_CACHE:
+        return copy.deepcopy(_CLASSIFICATION_CACHE[cache_key])
+
     full_text = f"{user_title} {user_problem} {user_solution} {text_str}".lower().strip()
     body_text = f"{user_problem} {user_solution} {text_str}".lower().strip()
     context_text = body_text if len(body_text) >= 15 else full_text
@@ -1076,14 +1111,15 @@ def classify_startup_idea(
     except Exception:
         ml_business_models = []
 
-    # Step 1: Multi-class scoring against full taxonomy
+    # Step 1: Multi-class scoring against full taxonomy using precompiled regex patterns
     scores: list[tuple[str, int, dict[str, Any]]] = []
     for key, spec in CATEGORY_TAXONOMY.items():
         hits = 0
-        for kw in spec["keywords"]:
-            if re.search(r"\b" + re.escape(kw) + r"\b", context_text):
+        patterns = _PRECOMPILED_CATEGORY_PATTERNS.get(key, [])
+        for pat in patterns:
+            if pat.search(context_text):
                 hits += 2
-            elif re.search(r"\b" + re.escape(kw) + r"\b", full_text):
+            elif pat.search(full_text):
                 hits += 1
 
         if hits > 0:
@@ -1144,10 +1180,10 @@ def classify_startup_idea(
     else:
         matched_hits = 0
         # Deterministic Regex Fallbacks
-        saas_matches = list(re.finditer(r"\b(saas|software|dashboard|api|cloud|crm|workflow|portal|analytics|simulation|intelligence|validation|stress-testing|testing platform)\b", full_text))
-        mkt_matches = list(re.finditer(r"\b(marketplace|aggregator|peer-to-peer|two-sided|p2p|commission|transaction|connects.*with|brokers)\b", full_text))
-        ecom_matches = list(re.finditer(r"\b(ecommerce|e-commerce|d2c|store|shop|selling|products|brand)\b", full_text))
-        hw_matches = list(re.finditer(r"\b(hardware|iot|device|sensor|machine|manufacturing|industrial|cnc)\b", full_text))
+        saas_matches = list(_RE_SAAS.finditer(full_text))
+        mkt_matches = list(_RE_MKT.finditer(full_text))
+        ecom_matches = list(_RE_ECOM.finditer(full_text))
+        hw_matches = list(_RE_HW.finditer(full_text))
 
         is_saas = bool(saas_matches)
         is_mktplace = bool(mkt_matches)
@@ -1293,7 +1329,7 @@ def classify_startup_idea(
     )
 
     product_type = matched_entry["product_type"]
-    is_explicit_mobile_app = bool(re.search(r"\b(mobile app|ios app|android app|playstore|app store)\b", full_text))
+    is_explicit_mobile_app = bool(_RE_MOBILE_APP.search(full_text))
     if is_explicit_mobile_app and "B2B" not in matched_entry["business_model"]:
         product_type = "Consumer Mobile Application (iOS & Android)"
 
@@ -1444,7 +1480,7 @@ def classify_startup_idea(
             f"with a {business_model} model based on founder industry guidance and operational keywords."
         )
 
-    return {
+    result = {
         "primary_industry": primary_ind,
         "founder_selected_industry": user_ind_clean or primary_ind,
         "ai_validated_industry": ai_validated_industry,
@@ -1498,6 +1534,13 @@ def classify_startup_idea(
         "source": "Founder-Guided Primary Constraint + Universal NLP Taxonomy",
         "available_industries": OFFICIAL_INDUSTRY_CATEGORIES,
     }
+
+    if len(_CLASSIFICATION_CACHE) >= _MAX_CLASSIFICATION_CACHE:
+        oldest_k = next(iter(_CLASSIFICATION_CACHE))
+        del _CLASSIFICATION_CACHE[oldest_k]
+    _CLASSIFICATION_CACHE[cache_key] = copy.deepcopy(result)
+
+    return result
 
 
 INDUSTRY_METADATA = CATEGORY_TAXONOMY

@@ -12,11 +12,26 @@ from app.models.entities import Idea, Report, User
 
 DEMO_EMAIL = "demo@founderforge.local"
 
+# Phase 4.5 Performance Optimization: In-Memory Demo User ID Cache
+_demo_user_id_cache: Optional[int] = None
+
+
+def clear_demo_user_cache() -> None:
+    """Clears the cached demo user ID."""
+    global _demo_user_id_cache
+    _demo_user_id_cache = None
+
 
 def is_demo_user(db: Session, user_id: int) -> bool:
     """Checks if the given user_id corresponds to the shared demo user."""
+    global _demo_user_id_cache
+    if _demo_user_id_cache is not None:
+        return _demo_user_id_cache == user_id
     demo = get_user_by_email(db, DEMO_EMAIL)
-    return bool(demo and demo.id == user_id)
+    if demo:
+        _demo_user_id_cache = demo.id
+        return demo.id == user_id
+    return False
 
 
 def get_user_by_email(db: Session, email: str) -> Optional[User]:
@@ -42,6 +57,9 @@ def create_user(
         db.add(user)
         db.commit()
         db.refresh(user)
+        if user.email == DEMO_EMAIL:
+            global _demo_user_id_cache
+            _demo_user_id_cache = user.id
         return user
     except Exception:
         db.rollback()
@@ -50,10 +68,14 @@ def create_user(
 
 def get_demo_user(db: Session) -> User:
     """Retrieves or creates the default shared demo user account."""
+    global _demo_user_id_cache
     user = get_user_by_email(db, DEMO_EMAIL)
     if user:
+        _demo_user_id_cache = user.id
         return user
-    return create_user(db, DEMO_EMAIL, "demo-not-a-real-login", is_active=True, is_admin=False)
+    user = create_user(db, DEMO_EMAIL, "demo-not-a-real-login", is_active=True, is_admin=False)
+    _demo_user_id_cache = user.id
+    return user
 
 
 def create_idea(db: Session, user_id: int, payload: dict) -> Idea:
@@ -101,7 +123,7 @@ def list_ideas(
     """Lists ideas for the user with strict tenant isolation and optional pagination."""
     if settings.DEMO_MODE and is_demo_user(db, user_id):
         query = db.query(Idea).filter(Idea.user_id == user_id).order_by(Idea.id.desc())
-        if query.count() == 0:
+        if query.first() is None:
             query = db.query(Idea).order_by(Idea.id.desc())
     else:
         query = db.query(Idea).filter(Idea.user_id == user_id).order_by(Idea.id.desc())
@@ -163,7 +185,7 @@ def list_reports(
     """Lists validation reports for the current user with strict tenant isolation and optional pagination."""
     if settings.DEMO_MODE and is_demo_user(db, user_id):
         query = db.query(Report).filter(Report.user_id == user_id).order_by(Report.id.desc())
-        if query.count() == 0:
+        if query.first() is None:
             query = db.query(Report).order_by(Report.id.desc())
     else:
         query = db.query(Report).filter(Report.user_id == user_id).order_by(Report.id.desc())

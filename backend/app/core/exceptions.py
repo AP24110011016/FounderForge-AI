@@ -131,3 +131,15 @@ class ConfigurationError(FounderForgeException):
 
     def __init__(self, message: str = "Configuration error", code: str = "CONFIG_ERROR", details: Optional[dict[str, Any]] = None):
         super().__init__(message=message, code=code, status_code=500, details=details)
+
+
+class TaskQueueSaturatedError(FounderForgeException):
+    """Raised when background task queue or worker pool capacity is fully saturated."""
+
+    def __init__(
+        self,
+        message: str = "Task worker queue is saturated. Please retry shortly.",
+        code: str = "TASK_QUEUE_SATURATED",
+        details: Optional[dict[str, Any]] = None,
+    ):
+        super().__init__(message=message, code=code, status_code=503, details=details)

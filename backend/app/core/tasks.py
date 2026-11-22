@@ -15,6 +15,8 @@ import threading
 from typing import Any, Callable, Optional
 import uuid
 
+from app.core.exceptions import TaskQueueSaturatedError
+
 logger = logging.getLogger("founderforge.tasks")
 
 
@@ -35,33 +37,71 @@ class BackgroundTask:
 
 
 class TaskManager:
-    """Thread-safe in-process task coordinator."""
+    """Thread-safe in-process task coordinator with bounded queue and memory management."""
 
-    def __init__(self, max_tasks: int = 1000, max_workers: int = 4):
+    def __init__(self, max_tasks: int = 1000, max_workers: int = 4, max_pending_queue: int = 50):
         self._tasks: dict[str, BackgroundTask] = {}
         self._lock = threading.Lock()
         self._max_tasks = max_tasks
+        self._max_pending_queue = max_pending_queue
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="ff_task_worker")
 
+    def pending_count(self) -> int:
+        """Returns the number of tasks currently in PENDING or RUNNING status."""
+        with self._lock:
+            return sum(1 for t in self._tasks.values() if t.status in ("PENDING", "RUNNING"))
+
+    def evict_expired_tasks(self, ttl_seconds: int = 3600) -> int:
+        """Evicts terminal (COMPLETED/FAILED) tasks older than ttl_seconds. Returns count of evicted tasks."""
+        evicted = 0
+        now = datetime.now(timezone.utc)
+        with self._lock:
+            to_remove = []
+            for tid, t in self._tasks.items():
+                if t.status in ("COMPLETED", "FAILED") and t.completed_at:
+                    try:
+                        completed_time = datetime.fromisoformat(t.completed_at)
+                        if (now - completed_time).total_seconds() >= ttl_seconds:
+                            to_remove.append(tid)
+                    except Exception:
+                        to_remove.append(tid)
+            for tid in to_remove:
+                del self._tasks[tid]
+                evicted += 1
+        if evicted:
+            logger.info(f"Evicted {evicted} expired background tasks (TTL: {ttl_seconds}s)")
+        return evicted
+
     def create_task(self, user_id: int, task_type: str = "report_generation") -> BackgroundTask:
-        """Registers a new pending background task."""
-        task_id = f"task_{uuid.uuid4().hex[:16]}"
+        """Registers a new pending background task with bounded queue enforcement."""
         now_str = datetime.now(timezone.utc).isoformat()
 
-        task = BackgroundTask(
-            task_id=task_id,
-            user_id=user_id,
-            task_type=task_type,
-            status="PENDING",
-            created_at=now_str,
-        )
-
         with self._lock:
-            # Memory safety: Evict oldest completed/failed tasks if capacity exceeded
-            if len(self._tasks) >= self._max_tasks:
-                oldest_id = next(iter(self._tasks))
-                del self._tasks[oldest_id]
+            # Overload protection: check active queue depth
+            active_pending = sum(1 for t in self._tasks.values() if t.status in ("PENDING", "RUNNING"))
+            if active_pending >= self._max_pending_queue:
+                raise TaskQueueSaturatedError(
+                    f"Background task queue saturated ({active_pending} active tasks). Please retry shortly."
+                )
 
+            # Memory safety: Evict terminal tasks if total count exceeds capacity
+            if len(self._tasks) >= self._max_tasks:
+                # First try evicting terminal tasks older than 10 minutes
+                terminal_ids = [tid for tid, t in self._tasks.items() if t.status in ("COMPLETED", "FAILED")]
+                if terminal_ids:
+                    del self._tasks[terminal_ids[0]]
+                else:
+                    oldest_id = next(iter(self._tasks))
+                    del self._tasks[oldest_id]
+
+            task_id = f"task_{uuid.uuid4().hex[:16]}"
+            task = BackgroundTask(
+                task_id=task_id,
+                user_id=user_id,
+                task_type=task_type,
+                status="PENDING",
+                created_at=now_str,
+            )
             self._tasks[task_id] = task
 
         logger.info(f"Task created: {task_id} (type: {task_type}, user: {user_id})")

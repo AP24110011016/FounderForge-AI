@@ -10,8 +10,10 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timedelta, timezone
 import json
 import logging
+import os
 from pathlib import Path
 import random
+import threading
 import time
 from typing import Any, Optional
 import urllib.error
@@ -23,6 +25,17 @@ logger = logging.getLogger(__name__)
 
 CACHE_DIR = Path(__file__).resolve().parents[4] / "ml" / "data" / "cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+# Phase 4.5 Performance Optimization: Thread-Safe In-Memory L1 Cache
+# Key: dataset_id -> (file_mtime, cached_at_monotonic, envelope_dict)
+_CONNECTOR_L1_CACHE: dict[str, tuple[float, float, dict[str, Any]]] = {}
+_CONNECTOR_L1_LOCK = threading.Lock()
+
+
+def clear_connector_l1_cache() -> None:
+    """Flushes the in-memory connector L1 cache."""
+    with _CONNECTOR_L1_LOCK:
+        _CONNECTOR_L1_CACHE.clear()
 
 
 class BaseDatasetConnector(ABC):
@@ -48,10 +61,26 @@ class BaseDatasetConnector(ABC):
         self.cache_file = CACHE_DIR / f"{self.dataset_id}.json"
 
     def _get_cached_envelope(self) -> Optional[dict[str, Any]]:
-        """Retrieves cache envelope with timestamp, expiration status, and data."""
+        """Retrieves cache envelope with timestamp, expiration status, and data using L1 in-memory + L2 disk."""
         if not self.cache_file.exists():
+            with _CONNECTOR_L1_LOCK:
+                self._invalidate_l1()
             return None
+
         try:
+            current_mtime = os.path.getmtime(self.cache_file)
+            with _CONNECTOR_L1_LOCK:
+                cached_entry = _CONNECTOR_L1_CACHE.get(self.dataset_id)
+                if cached_entry:
+                    cached_mtime, _, cached_envelope = cached_entry
+                    if cached_mtime == current_mtime:
+                        # Fast path: Serve directly from memory without disk I/O or JSON deserialization
+                        cached_at = datetime.fromisoformat(cached_envelope["cached_at"])
+                        age = (datetime.now(timezone.utc) - cached_at).total_seconds()
+                        cached_envelope["is_expired"] = age >= self.cache_ttl_seconds
+                        return cached_envelope
+
+            # Disk fallback (L2 read)
             payload = json.loads(self.cache_file.read_text(encoding="utf-8"))
             cached_at_str = payload.get("cached_at")
             if not cached_at_str:
@@ -60,7 +89,7 @@ class BaseDatasetConnector(ABC):
             age = (datetime.now(timezone.utc) - cached_at).total_seconds()
             is_expired = age >= self.cache_ttl_seconds
             expires_at = (cached_at + timedelta(seconds=self.cache_ttl_seconds)).isoformat()
-            return {
+            envelope = {
                 "dataset_id": payload.get("dataset_id", self.dataset_id),
                 "cached_at": cached_at_str,
                 "expires_at": payload.get("expires_at", expires_at),
@@ -68,9 +97,16 @@ class BaseDatasetConnector(ABC):
                 "data": payload.get("data"),
                 "source_status": payload.get("source_status", "REFERENCE_BASELINE"),
             }
+            with _CONNECTOR_L1_LOCK:
+                _CONNECTOR_L1_CACHE[self.dataset_id] = (current_mtime, time.monotonic(), envelope)
+            return envelope
         except Exception as e:
             logger.warning(f"Error reading cache envelope for {self.dataset_id}: {e}")
         return None
+
+    def _invalidate_l1(self) -> None:
+        """Removes connector entry from L1 memory cache."""
+        _CONNECTOR_L1_CACHE.pop(self.dataset_id, None)
 
     def _get_cached_data(self) -> Optional[dict[str, Any]]:
         """Retrieves non-expired cached data if available."""
@@ -80,7 +116,7 @@ class BaseDatasetConnector(ABC):
         return None
 
     def _save_cache(self, data: Any, source_status: str = "LIVE_RETRIEVED", ttl_hours: Optional[int] = None) -> None:
-        """Saves data to disk cache with timestamps and source status."""
+        """Saves data to disk cache with timestamps and source status, updating L1 memory cache atomically."""
         try:
             ttl_sec = (ttl_hours * 3600) if ttl_hours is not None else self.cache_ttl_seconds
             now = datetime.now(timezone.utc)
@@ -93,6 +129,17 @@ class BaseDatasetConnector(ABC):
                 "data": data,
             }
             self.cache_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            current_mtime = os.path.getmtime(self.cache_file)
+            envelope = {
+                "dataset_id": self.dataset_id,
+                "cached_at": payload["cached_at"],
+                "expires_at": expires_at,
+                "is_expired": False,
+                "data": data,
+                "source_status": source_status,
+            }
+            with _CONNECTOR_L1_LOCK:
+                _CONNECTOR_L1_CACHE[self.dataset_id] = (current_mtime, time.monotonic(), envelope)
         except Exception as e:
             logger.warning(f"Error writing cache for {self.dataset_id}: {e}")
 

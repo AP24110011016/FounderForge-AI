@@ -1,0 +1,79 @@
+{
+  "health_probe": {
+    "runs": 50,
+    "median_ms": 47.08,
+    "mean_ms": 52.07,
+    "p95_ms": 54.64,
+    "min_ms": 35.76,
+    "max_ms": 333.86
+  },
+  "ready_probe": {
+    "runs": 25,
+    "median_ms": 53.78,
+    "mean_ms": 53.71,
+    "p95_ms": 57.59,
+    "min_ms": 47.98,
+    "max_ms": 60.49
+  },
+  "list_ideas": {
+    "runs": 15,
+    "median_ms": 102.57,
+    "mean_ms": 118.13,
+    "p95_ms": 327.27,
+    "min_ms": 91.19,
+    "max_ms": 327.27
+  },
+  "list_reports": {
+    "runs": 10,
+    "median_ms": 2337.46,
+    "mean_ms": 2363.18,
+    "p95_ms": 2537.78,
+    "min_ms": 2225.78,
+    "max_ms": 2537.78
+  },
+  "list_datasets": {
+    "runs": 15,
+    "median_ms": 112.63,
+    "mean_ms": 115.15,
+    "p95_ms": 168.3,
+    "min_ms": 101.06,
+    "max_ms": 168.3
+  },
+  "db_list_ideas": {
+    "median_ms": 27.825,
+    "p95_ms": 35.725
+  },
+  "db_count_ideas": {
+    "median_ms": 4.831,
+    "p95_ms": 6.256
+  },
+  "classification": {
+    "runs": 45,
+    "median_ms": 0.5,
+    "p95_ms": 86.1,
+    "min_ms": 0.44,
+    "max_ms": 1329.18
+  },
+  "formula_engine": {
+    "runs": 100,
+    "median_ms": 1.126,
+    "p95_ms": 1.361
+  },
+  "connectors_cached_read": {
+    "runs": 20,
+    "median_ms": 1.98,
+    "p95_ms": 10.55
+  },
+  "report_generation": {
+    "runs": 9,
+    "median_ms": 216.87,
+    "mean_ms": 255.59,
+    "p95_ms": 350.94,
+    "min_ms": 184.0,
+    "max_ms": 350.94
+  },
+  "memory": {
+    "current_mb": 41.65,
+    "peak_mb": 73.8
+  }
+}

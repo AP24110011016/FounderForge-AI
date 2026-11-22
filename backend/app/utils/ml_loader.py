@@ -22,6 +22,7 @@ def _load(name: str):
     return joblib.load(path) if path.exists() else None
 
 
+@lru_cache(maxsize=256)
 def predict_industry(text: str) -> dict:
     model = _load("industry_classifier.joblib")
     if model is None:
@@ -31,6 +32,7 @@ def predict_industry(text: str) -> dict:
     return {"label": str(model.classes_[i]), "confidence": round(float(proba[i]), 3), "source": "model"}
 
 
+@lru_cache(maxsize=256)
 def predict_business_models(text: str) -> list[str]:
     """Returns multi-label detected business models using the trained classifier."""
     model = _load("business_model_classifier.joblib")
@@ -69,6 +71,7 @@ def predict_success(idea: dict):
     return float(model.predict_proba(feats.transform(row))[0, 1])
 
 
+@lru_cache(maxsize=1)
 def forecast_priors() -> dict:
     path = settings.ML_ARTIFACTS_DIR / "forecast_priors.json"
     if path.exists():
