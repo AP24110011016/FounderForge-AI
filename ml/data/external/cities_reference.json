@@ -1,0 +1,390 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "description": "City economic and demographic reference dataset for startup validation and business intelligence.",
+    "sources": [
+      "Ministry of Finance, Government of India (7th Central Pay Commission City Classification - X/Y/Z categories)",
+      "Reserve Bank of India (RBI) Tier-wise City Classification",
+      "Census of India Urban Agglomerations & Directorate of Economics and Statistics",
+      "GaWC (Globalization and World Cities Research Network) & UN World Urbanization Prospects"
+    ],
+    "last_updated": "2026"
+  },
+  "cities": [
+    {
+      "city": "Vijayawada",
+      "aliases": ["bezawada"],
+      "state": "Andhra Pradesh",
+      "country": "India",
+      "tier": "Tier 2",
+      "classification_source": "Government of India 7th CPC (Category Y) / RBI Tier 2",
+      "population_indicator": "1.7M - 2.1M (Urban Agglomeration)",
+      "target_demographics": {
+        "student_population_density": "Very High (Educational hub: KL University, SRM-AP, VIT-AP, Siddhartha, Andhra Loyola)",
+        "commercial_trading_activity": "High (Major commercial, logistics and transit hub of Andhra Pradesh)",
+        "tech_adoption_level": "High (Growing smartphone, UPI, and digital commerce penetration)"
+      },
+      "spending_capacity": "Moderate to High",
+      "cost_indices": {
+        "commercial_rent_index": 0.45,
+        "labor_cost_index": 0.55,
+        "logistics_cost_index": 0.60,
+        "marketing_cpa_index": 0.50
+      },
+      "logistics_infrastructure_tier": "Established (Major railway junction, NH16/NH65 hub, Gannavaram Airport)",
+      "tech_ecosystem_density": "Emerging",
+      "local_business_environment": "Flourishing trading, agriculture-allied, educational, and service economy with strong demand for student food delivery, retail tech, and local transport.",
+      "strong_industries": ["FoodTech", "EdTech", "AgriTech", "RetailTech", "Logistics", "HealthTech"]
+    },
+    {
+      "city": "Bengaluru",
+      "aliases": ["bangalore"],
+      "state": "Karnataka",
+      "country": "India",
+      "tier": "Metro",
+      "classification_source": "Government of India 7th CPC (Category X) / RBI Tier 1 (Metro)",
+      "population_indicator": "13M+ (Metropolitan Urban Area)",
+      "target_demographics": {
+        "student_population_density": "Very High",
+        "commercial_trading_activity": "Very High",
+        "tech_adoption_level": "Extremely High (Silicon Valley of India, early adopter audience)"
+      },
+      "spending_capacity": "Very High",
+      "cost_indices": {
+        "commercial_rent_index": 1.25,
+        "labor_cost_index": 1.35,
+        "logistics_cost_index": 1.10,
+        "marketing_cpa_index": 1.30
+      },
+      "logistics_infrastructure_tier": "Advanced (Extensive delivery networks, international airport, metro transit)",
+      "tech_ecosystem_density": "National Hub",
+      "local_business_environment": "Premier startup hub with deep venture capital availability, tech talent pool, and high disposable income, but highly competitive and high operational burn.",
+      "strong_industries": ["SaaS", "FinTech", "AI and Automation", "HealthTech", "E-commerce", "FoodTech"]
+    },
+    {
+      "city": "Guntur",
+      "aliases": [],
+      "state": "Andhra Pradesh",
+      "country": "India",
+      "tier": "Tier 2",
+      "classification_source": "Government of India 7th CPC (Category Y) / RBI Tier 2",
+      "population_indicator": "800K - 1.1M",
+      "target_demographics": {
+        "student_population_density": "High (Vignan University, Acharya Nagarjuna University, medical & engineering colleges)",
+        "commercial_trading_activity": "Very High (World's largest chilli and cotton commodity market, agricultural trade)",
+        "tech_adoption_level": "Moderate to High"
+      },
+      "spending_capacity": "Moderate",
+      "cost_indices": {
+        "commercial_rent_index": 0.35,
+        "labor_cost_index": 0.45,
+        "logistics_cost_index": 0.55,
+        "marketing_cpa_index": 0.42
+      },
+      "logistics_infrastructure_tier": "Established (Crucial agri-logistics corridor connected to Amaravati-Vijayawada belt)",
+      "tech_ecosystem_density": "Emerging",
+      "local_business_environment": "Massive agrarian and trading economy; high demand for agricultural machinery rentals, supply chain efficiency, farm equipment marketplaces, and regional trade platforms.",
+      "strong_industries": ["AgriTech", "E-commerce", "Logistics", "EdTech", "FoodTech"]
+    },
+    {
+      "city": "Hyderabad",
+      "aliases": ["secunderabad", "cyberabad"],
+      "state": "Telangana",
+      "country": "India",
+      "tier": "Metro",
+      "classification_source": "Government of India 7th CPC (Category X) / RBI Tier 1 (Metro)",
+      "population_indicator": "10M+ (Metropolitan Area)",
+      "target_demographics": {
+        "student_population_density": "Very High",
+        "commercial_trading_activity": "Very High",
+        "tech_adoption_level": "Extremely High (HITEC City, pharma capital, major tech MNCs)"
+      },
+      "spending_capacity": "High to Very High",
+      "cost_indices": {
+        "commercial_rent_index": 0.95,
+        "labor_cost_index": 1.05,
+        "logistics_cost_index": 0.90,
+        "marketing_cpa_index": 0.95
+      },
+      "logistics_infrastructure_tier": "Advanced (Outer Ring Road, Metro Rail, Rajiv Gandhi International Airport)",
+      "tech_ecosystem_density": "National Hub",
+      "local_business_environment": "Top-tier IT, biotech, and pharmaceutical center with T-Hub startup ecosystem, lower real estate overheads than Bengaluru/Mumbai, and massive tech workforce.",
+      "strong_industries": ["SaaS", "HealthTech", "FinTech", "BioTech", "AI and Automation", "FoodTech"]
+    },
+    {
+      "city": "Mumbai",
+      "aliases": ["bombay", "navi mumbai", "thane"],
+      "state": "Maharashtra",
+      "country": "India",
+      "tier": "Metro",
+      "classification_source": "Government of India 7th CPC (Category X) / RBI Tier 1 (Metro)",
+      "population_indicator": "21M+ (Metropolitan Region)",
+      "target_demographics": {
+        "student_population_density": "High",
+        "commercial_trading_activity": "Maximum (Financial capital of India)",
+        "tech_adoption_level": "Extremely High"
+      },
+      "spending_capacity": "Very High",
+      "cost_indices": {
+        "commercial_rent_index": 1.65,
+        "labor_cost_index": 1.35,
+        "logistics_cost_index": 1.20,
+        "marketing_cpa_index": 1.45
+      },
+      "logistics_infrastructure_tier": "Advanced (JNPT port, suburban rail, international airport)",
+      "tech_ecosystem_density": "National Hub",
+      "local_business_environment": "Commercial and financial capital; massive consumer market, high purchasing power, but steep commercial rent and high initial operating expenses.",
+      "strong_industries": ["FinTech", "Media & Entertainment", "E-commerce", "D2C Brands", "SaaS"]
+    },
+    {
+      "city": "Delhi",
+      "aliases": ["new delhi", "ncr", "gurugram", "gurgaon", "noida"],
+      "state": "Delhi / NCR",
+      "country": "India",
+      "tier": "Metro",
+      "classification_source": "Government of India 7th CPC (Category X) / RBI Tier 1 (Metro)",
+      "population_indicator": "30M+ (National Capital Region)",
+      "target_demographics": {
+        "student_population_density": "Very High",
+        "commercial_trading_activity": "Maximum",
+        "tech_adoption_level": "Extremely High"
+      },
+      "spending_capacity": "Very High",
+      "cost_indices": {
+        "commercial_rent_index": 1.20,
+        "labor_cost_index": 1.15,
+        "logistics_cost_index": 1.05,
+        "marketing_cpa_index": 1.25
+      },
+      "logistics_infrastructure_tier": "Advanced (IGI Airport, rapid rail, expressway network)",
+      "tech_ecosystem_density": "National Hub",
+      "local_business_environment": "Vast consumer market, policy and corporate headquarters in Gurugram/Noida, rich startup funding ecosystem across retail, consumer tech, and B2B.",
+      "strong_industries": ["E-commerce", "FinTech", "FoodTech", "Logistics", "EdTech", "D2C Brands"]
+    },
+    {
+      "city": "Pune",
+      "aliases": ["poona"],
+      "state": "Maharashtra",
+      "country": "India",
+      "tier": "Tier 1",
+      "classification_source": "Government of India 7th CPC (Category X) / RBI Tier 1",
+      "population_indicator": "7M+",
+      "target_demographics": {
+        "student_population_density": "Extremely High ('Oxford of the East')",
+        "commercial_trading_activity": "High (Auto manufacturing & IT)",
+        "tech_adoption_level": "Very High"
+      },
+      "spending_capacity": "High",
+      "cost_indices": {
+        "commercial_rent_index": 0.85,
+        "labor_cost_index": 0.90,
+        "logistics_cost_index": 0.80,
+        "marketing_cpa_index": 0.85
+      },
+      "logistics_infrastructure_tier": "Advanced (Proximity to Mumbai, robust highway and transit links)",
+      "tech_ecosystem_density": "Major Hub",
+      "local_business_environment": "Massive youth, engineering, and manufacturing base; high test market potential for foodtech, edtech, and SaaS.",
+      "strong_industries": ["EdTech", "SaaS", "FoodTech", "Automotive / CleanTech", "HealthTech"]
+    },
+    {
+      "city": "Chennai",
+      "aliases": ["madras"],
+      "state": "Tamil Nadu",
+      "country": "India",
+      "tier": "Metro",
+      "classification_source": "Government of India 7th CPC (Category X) / RBI Tier 1 (Metro)",
+      "population_indicator": "11M+",
+      "target_demographics": {
+        "student_population_density": "Very High",
+        "commercial_trading_activity": "Very High (Automotive, SaaS, Port trade)",
+        "tech_adoption_level": "High"
+      },
+      "spending_capacity": "High",
+      "cost_indices": {
+        "commercial_rent_index": 0.88,
+        "labor_cost_index": 0.92,
+        "logistics_cost_index": 0.82,
+        "marketing_cpa_index": 0.85
+      },
+      "logistics_infrastructure_tier": "Advanced (Major ports, international airport, arterial railways)",
+      "tech_ecosystem_density": "Major Hub (SaaS capital of India: Zoho, Freshworks roots)",
+      "local_business_environment": "Strong B2B SaaS culture, hardware & automotive manufacturing, disciplined capital efficiency.",
+      "strong_industries": ["SaaS", "HealthTech", "Automotive", "FinTech", "CleanTech"]
+    },
+    {
+      "city": "Coimbatore",
+      "aliases": ["kovai"],
+      "state": "Tamil Nadu",
+      "country": "India",
+      "tier": "Tier 2",
+      "classification_source": "Government of India 7th CPC (Category Y) / RBI Tier 2",
+      "population_indicator": "2.2M - 2.8M",
+      "target_demographics": {
+        "student_population_density": "High (Top engineering colleges and universities)",
+        "commercial_trading_activity": "Very High (Textile, pumps, precision engineering hub)",
+        "tech_adoption_level": "High"
+      },
+      "spending_capacity": "Moderate to High",
+      "cost_indices": {
+        "commercial_rent_index": 0.50,
+        "labor_cost_index": 0.60,
+        "logistics_cost_index": 0.58,
+        "marketing_cpa_index": 0.52
+      },
+      "logistics_infrastructure_tier": "Established (Industrial transport corridor, regional airport)",
+      "tech_ecosystem_density": "Emerging",
+      "local_business_environment": "Entrepreneurial MSME belt, high industrial demand, cost-effective talent, loyal customer retention.",
+      "strong_industries": ["Industrial Tech", "SaaS", "CleanTech", "HealthTech", "AgriTech"]
+    },
+    {
+      "city": "Visakhapatnam",
+      "aliases": ["vizag", "waltair"],
+      "state": "Andhra Pradesh",
+      "country": "India",
+      "tier": "Tier 2",
+      "classification_source": "Government of India 7th CPC (Category Y) / RBI Tier 2",
+      "population_indicator": "2.3M - 2.8M",
+      "target_demographics": {
+        "student_population_density": "High (Andhra University, GITAM, medical institutions)",
+        "commercial_trading_activity": "High (Major port, steel, heavy industries, naval headquarters)",
+        "tech_adoption_level": "Moderate to High"
+      },
+      "spending_capacity": "Moderate to High",
+      "cost_indices": {
+        "commercial_rent_index": 0.48,
+        "labor_cost_index": 0.58,
+        "logistics_cost_index": 0.55,
+        "marketing_cpa_index": 0.52
+      },
+      "logistics_infrastructure_tier": "Established (Major maritime deep-water port, international airport)",
+      "tech_ecosystem_density": "Emerging",
+      "local_business_environment": "Coastal industrial and IT destination of AP; strong port-logistics, tourism, and growing digital service economy.",
+      "strong_industries": ["Logistics", "TravelTech", "HealthTech", "FoodTech", "CleanTech"]
+    },
+    {
+      "city": "Jaipur",
+      "aliases": [],
+      "state": "Rajasthan",
+      "country": "India",
+      "tier": "Tier 2",
+      "classification_source": "Government of India 7th CPC (Category Y) / RBI Tier 2",
+      "population_indicator": "3.8M+",
+      "target_demographics": {
+        "student_population_density": "High",
+        "commercial_trading_activity": "High (Gems, jewelry, textiles, handicrafts)",
+        "tech_adoption_level": "Moderate to High"
+      },
+      "spending_capacity": "Moderate to High",
+      "cost_indices": {
+        "commercial_rent_index": 0.55,
+        "labor_cost_index": 0.60,
+        "logistics_cost_index": 0.62,
+        "marketing_cpa_index": 0.58
+      },
+      "logistics_infrastructure_tier": "Established (Tourism corridor, golden triangle connectivity)",
+      "tech_ecosystem_density": "Emerging",
+      "local_business_environment": "Leading tourist destination with thriving craft export, jewelry, hospitality, and rising fintech/e-commerce ventures.",
+      "strong_industries": ["TravelTech", "E-commerce", "D2C Brands", "FinTech", "EdTech"]
+    },
+    {
+      "city": "Indore",
+      "aliases": [],
+      "state": "Madhya Pradesh",
+      "country": "India",
+      "tier": "Tier 2",
+      "classification_source": "Government of India 7th CPC (Category Y) / RBI Tier 2",
+      "population_indicator": "3.3M+",
+      "target_demographics": {
+        "student_population_density": "Very High (IIT and IIM campus presence)",
+        "commercial_trading_activity": "High (Commercial capital of Central India)",
+        "tech_adoption_level": "High"
+      },
+      "spending_capacity": "Moderate to High",
+      "cost_indices": {
+        "commercial_rent_index": 0.52,
+        "labor_cost_index": 0.58,
+        "logistics_cost_index": 0.58,
+        "marketing_cpa_index": 0.54
+      },
+      "logistics_infrastructure_tier": "Established (Cleanest city in India, central logistics nodal point)",
+      "tech_ecosystem_density": "Emerging",
+      "local_business_environment": "Fiercely vibrant street food culture, strong pharmaceutical and trading base, young student demographic.",
+      "strong_industries": ["FoodTech", "EdTech", "HealthTech", "E-commerce", "SaaS"]
+    },
+    {
+      "city": "London",
+      "aliases": ["greater london"],
+      "state": "England",
+      "country": "United Kingdom",
+      "tier": "Global Hub",
+      "classification_source": "GaWC Alpha++ World City / UK ONS Metropolitan Benchmark",
+      "population_indicator": "9.5M+ (Greater London)",
+      "target_demographics": {
+        "student_population_density": "High (Imperial, UCL, LSE, King's)",
+        "commercial_trading_activity": "Global Apex",
+        "tech_adoption_level": "Extremely High"
+      },
+      "spending_capacity": "Very High (£ Purchasing Power)",
+      "cost_indices": {
+        "commercial_rent_index": 2.80,
+        "labor_cost_index": 2.90,
+        "logistics_cost_index": 2.10,
+        "marketing_cpa_index": 2.50
+      },
+      "logistics_infrastructure_tier": "Advanced (Heathrow, Underground, high-speed rail)",
+      "tech_ecosystem_density": "Global Hub",
+      "local_business_environment": "Leading European tech capital; dominant in FinTech, legaltech, climate tech, and international cross-border SaaS, with high customer acquisition costs.",
+      "strong_industries": ["FinTech", "EdTech", "SaaS", "AI and Automation", "HealthTech", "CleanTech"]
+    },
+    {
+      "city": "New York",
+      "aliases": ["nyc", "manhattan", "brooklyn"],
+      "state": "New York",
+      "country": "United States",
+      "tier": "Global Hub",
+      "classification_source": "GaWC Alpha++ World City / US Census Bureau Metro Area",
+      "population_indicator": "8.8M (City) / 19M+ (Metro)",
+      "target_demographics": {
+        "student_population_density": "High (NYU, Columbia)",
+        "commercial_trading_activity": "Global Apex",
+        "tech_adoption_level": "Extremely High"
+      },
+      "spending_capacity": "Very High ($ Purchasing Power)",
+      "cost_indices": {
+        "commercial_rent_index": 3.20,
+        "labor_cost_index": 3.10,
+        "logistics_cost_index": 2.20,
+        "marketing_cpa_index": 2.80
+      },
+      "logistics_infrastructure_tier": "Advanced (Subway, JFK, Newark, major ports)",
+      "tech_ecosystem_density": "Global Hub",
+      "local_business_environment": "Unmatched commercial density across media, finance, commerce, and enterprise tech.",
+      "strong_industries": ["FinTech", "Media & Entertainment", "SaaS", "E-commerce", "HealthTech"]
+    },
+    {
+      "city": "San Francisco",
+      "aliases": ["sf", "bay area", "silicon valley"],
+      "state": "California",
+      "country": "United States",
+      "tier": "Global Hub",
+      "classification_source": "GaWC Alpha+ World City / US Metro Area",
+      "population_indicator": "870K (City) / 4.7M (Bay Area Metro)",
+      "target_demographics": {
+        "student_population_density": "High (Stanford, UC Berkeley)",
+        "commercial_trading_activity": "Global Apex",
+        "tech_adoption_level": "Extremely High"
+      },
+      "spending_capacity": "Extremely High ($)",
+      "cost_indices": {
+        "commercial_rent_index": 3.40,
+        "labor_cost_index": 3.50,
+        "logistics_cost_index": 2.10,
+        "marketing_cpa_index": 3.00
+      },
+      "logistics_infrastructure_tier": "Advanced (SFO, BART, Silicon Valley corridor)",
+      "tech_ecosystem_density": "Global Venture & AI Capital",
+      "local_business_environment": "Global epicenter for venture funding, frontier AI, and software technology, with peak salaries and fierce talent competition.",
+      "strong_industries": ["AI and Automation", "SaaS", "FinTech", "HealthTech", "CleanTech"]
+    }
+  ]
+}

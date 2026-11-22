@@ -1,0 +1,47 @@
+{
+  "dataset_id": "ds_world_bank_enterprise",
+  "cached_at": "2026-11-21T12:21:08.928503+00:00",
+  "expires_at": "2026-11-24T12:21:08.928503+00:00",
+  "source_status": "LIVE_RETRIEVED",
+  "data": {
+    "India": {
+      "access_to_finance_obstacle_pct": 14.8,
+      "firms_with_bank_credit_pct": 21.2,
+      "monthly_electrical_outages": 3.4,
+      "loss_due_to_power_outages_pct_sales": 1.9,
+      "inadequate_workforce_obstacle_pct": 10.4,
+      "tax_rates_as_major_obstacle_pct": 18.2,
+      "informal_competition_obstacle_pct": 24.6,
+      "customs_and_trade_obstacle_pct": 11.5,
+      "overall_business_environment_friction_score": 38.5,
+      "survey_year": 2022,
+      "sample_size_firms": 9281
+    },
+    "United States": {
+      "access_to_finance_obstacle_pct": 8.2,
+      "firms_with_bank_credit_pct": 52.4,
+      "monthly_electrical_outages": 0.1,
+      "loss_due_to_power_outages_pct_sales": 0.1,
+      "inadequate_workforce_obstacle_pct": 22.8,
+      "tax_rates_as_major_obstacle_pct": 15.6,
+      "informal_competition_obstacle_pct": 7.4,
+      "customs_and_trade_obstacle_pct": 4.2,
+      "overall_business_environment_friction_score": 18.2,
+      "survey_year": 2022,
+      "sample_size_firms": 4500
+    },
+    "United Kingdom": {
+      "access_to_finance_obstacle_pct": 9.5,
+      "firms_with_bank_credit_pct": 48.1,
+      "monthly_electrical_outages": 0.2,
+      "loss_due_to_power_outages_pct_sales": 0.1,
+      "inadequate_workforce_obstacle_pct": 19.1,
+      "tax_rates_as_major_obstacle_pct": 17.0,
+      "informal_competition_obstacle_pct": 8.6,
+      "customs_and_trade_obstacle_pct": 14.5,
+      "overall_business_environment_friction_score": 21.0,
+      "survey_year": 2022,
+      "sample_size_firms": 3800
+    }
+  }
+}

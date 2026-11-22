@@ -1,0 +1,69 @@
+{
+  "dataset_id": "ds_world_bank_wdi",
+  "cached_at": "2026-11-21T12:21:07.345460+00:00",
+  "expires_at": "2026-11-24T12:21:07.345460+00:00",
+  "source_status": "LIVE_RETRIEVED",
+  "data": {
+    "IND": {
+      "country_name": "India",
+      "iso3": "IND",
+      "gdp_usd": 3760813470501,
+      "gdp_per_capita_usd": 2591.99,
+      "gdp_growth_pct": 7.1,
+      "population": 1450935791,
+      "urban_population_pct": 35.4,
+      "internet_users_pct": 64.9,
+      "inflation_rate_pct": 5.0,
+      "data_year": 2024,
+      "_cached_source_status": "LIVE_RETRIEVED"
+    },
+    "USA": {
+      "country_name": "United States",
+      "iso3": "USA",
+      "gdp_usd": 27360000000000,
+      "gdp_per_capita_usd": 81695.0,
+      "gdp_growth_pct": 2.5,
+      "population": 334914895,
+      "urban_population_pct": 83.3,
+      "internet_users_pct": 91.8,
+      "inflation_rate_pct": 4.1,
+      "data_year": 2023
+    },
+    "GBR": {
+      "country_name": "United Kingdom",
+      "iso3": "GBR",
+      "gdp_usd": 3340000000000,
+      "gdp_per_capita_usd": 48866.0,
+      "gdp_growth_pct": 0.5,
+      "population": 67736802,
+      "urban_population_pct": 84.4,
+      "internet_users_pct": 96.7,
+      "inflation_rate_pct": 7.3,
+      "data_year": 2023
+    },
+    "DEU": {
+      "country_name": "Germany",
+      "iso3": "DEU",
+      "gdp_usd": 4456000000000,
+      "gdp_per_capita_usd": 52824.0,
+      "gdp_growth_pct": -0.3,
+      "population": 84482267,
+      "urban_population_pct": 77.8,
+      "internet_users_pct": 93.4,
+      "inflation_rate_pct": 5.9,
+      "data_year": 2023
+    },
+    "SGP": {
+      "country_name": "Singapore",
+      "iso3": "SGP",
+      "gdp_usd": 501428000000,
+      "gdp_per_capita_usd": 84734.0,
+      "gdp_growth_pct": 1.1,
+      "population": 5917648,
+      "urban_population_pct": 100.0,
+      "internet_users_pct": 93.0,
+      "inflation_rate_pct": 4.8,
+      "data_year": 2023
+    }
+  }
+}

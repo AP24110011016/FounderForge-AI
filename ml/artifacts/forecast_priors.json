@@ -1,0 +1,9 @@
+{
+  "monthly_growth": 0.065,
+  "monthly_churn": 0.045,
+  "median_funding_span_months": 23.2,
+  "resolved_cohort_success_rate": 0.532,
+  "average_milestones_reached": 1.8,
+  "data_source": "Crunchbase real startup benchmarks (Yan Maksi, Manish KC, Siddartha Reddy)",
+  "note": "Derived from real Crunchbase startups. Your actual customer growth depends on execution and market validation."
+}

@@ -1,0 +1,93 @@
+import EvidencePanel from "../components/EvidencePanel.jsx";
+import LoadingState from "../components/LoadingState.jsx";
+import useReport from "../hooks/useReport.js";
+
+export default function MarketResearch() {
+  const { data, error } = useReport();
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!data) return <LoadingState label="Loading market research" />;
+
+  const m = data.market || {};
+  const tss = m.tam_sam_som || {};
+  const persona = m.customer_persona || {};
+  const city = data.city_intelligence || {};
+  const fin = data.financial || {};
+  const sym = fin.currency_symbol || "₹";
+
+  return (
+    <>
+      <h1>Market Research & Opportunity</h1>
+      <p>
+        Industry Category: <strong>{m.industry?.display_name || m.industry?.label}</strong> ({m.industry?.sub_industry}).
+        Target: <strong>{m.target_customer}</strong> in <strong>{m.region || city.city}</strong>.
+      </p>
+
+      {/* TAM / SAM / SOM */}
+      {tss.tam && (
+        <section className="card">
+          <h2>Market Sizing Hierarchy (TAM / SAM / SOM)</h2>
+          <div className="summary-cards" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+            <div className="summary-card">
+              <h4>Total Addressable Market (TAM)</h4>
+              <div className="val">{tss.tam.estimate}</div>
+              <div className="sub">{tss.tam.calculation_formula || tss.tam.description}</div>
+            </div>
+            <div className="summary-card">
+              <h4>Serviceable Addressable (SAM)</h4>
+              <div className="val">{tss.sam.estimate}</div>
+              <div className="sub">{tss.sam.calculation_formula || tss.sam.description}</div>
+            </div>
+            <div className="summary-card">
+              <h4>Serviceable Obtainable (SOM)</h4>
+              <div className="val">{tss.som.estimate}</div>
+              <div className="sub">{tss.som.calculation_formula || tss.som.description}</div>
+            </div>
+          </div>
+          <p className="muted" style={{ fontSize: "0.85rem", marginTop: "0.75rem" }}>
+            <strong>Source Citation:</strong> {tss.source_citation} ({tss.retrieval_date})
+          </p>
+        </section>
+      )}
+
+      {/* Target Customer Persona & Stakeholder Breakdown */}
+      {persona.primary_segment && (
+        <section className="card">
+          <h2>Target Customer Persona & Stakeholder Breakdown</h2>
+          <p><strong>Target Customer Segment:</strong> {persona.primary_segment}</p>
+          <p><strong>Geographic Cluster:</strong> {persona.location_cluster}</p>
+          <p><strong>Primary Operational Friction:</strong> {persona.key_pain_point}</p>
+
+          {persona.stakeholder_breakdown && (
+            <div className="callout" style={{ marginTop: "1rem" }}>
+              <h4>Stakeholder Roles in Purchase & Usage Decision</h4>
+              <p><strong>Economic Buyer:</strong> {persona.stakeholder_breakdown.economic_buyer}</p>
+              <p><strong>Primary End User:</strong> {persona.stakeholder_breakdown.primary_user}</p>
+              {persona.stakeholder_breakdown.clinical_user && (
+                <p><strong>Clinical Practitioner:</strong> {persona.stakeholder_breakdown.clinical_user}</p>
+              )}
+              <p><strong>End Beneficiary:</strong> {persona.stakeholder_breakdown.end_beneficiary}</p>
+            </div>
+          )}
+
+          <h4 style={{ marginTop: "1rem" }}>Adoption Drivers:</h4>
+          <ul>
+            {(persona.adoption_drivers || []).map((d, i) => <li key={i}>{d}</li>)}
+          </ul>
+        </section>
+      )}
+
+      {/* Bottom Up Sizing */}
+      {m.bottom_up_sizing && (
+        <section className="card">
+          <h2>Bottom-Up Revenue Target <span className="tag assumption">Modeled</span></h2>
+          <p style={{ fontSize: "1.2rem", fontWeight: 700 }}>
+            {m.bottom_up_sizing.som_estimate}
+          </p>
+          <p className="muted">{m.bottom_up_sizing.calculation}. {m.bottom_up_sizing.note}</p>
+        </section>
+      )}
+
+      <EvidencePanel evidence={m.evidence || []} assumptions={m.assumptions || []} />
+    </>
+  );
+}

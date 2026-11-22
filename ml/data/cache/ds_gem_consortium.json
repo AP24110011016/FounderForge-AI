@@ -1,0 +1,52 @@
+{
+  "dataset_id": "ds_gem_consortium",
+  "cached_at": "2026-11-21T12:21:08.957047+00:00",
+  "expires_at": "2026-11-24T12:21:08.957047+00:00",
+  "source_status": "LIVE_RETRIEVED",
+  "data": {
+    "India": {
+      "country": "India",
+      "tea_rate_pct": 14.4,
+      "perceived_opportunity_pct": 76.5,
+      "fear_of_failure_pct": 50.1,
+      "entrepreneurial_intentions_pct": 24.2,
+      "national_entrepreneurship_index": 6.1,
+      "commercial_infrastructure_score": 6.4,
+      "ease_of_starting_score": 6.2,
+      "survey_year": 2023
+    },
+    "United States": {
+      "country": "United States",
+      "tea_rate_pct": 18.2,
+      "perceived_opportunity_pct": 62.0,
+      "fear_of_failure_pct": 42.5,
+      "entrepreneurial_intentions_pct": 16.5,
+      "national_entrepreneurship_index": 5.8,
+      "commercial_infrastructure_score": 6.8,
+      "ease_of_starting_score": 7.1,
+      "survey_year": 2023
+    },
+    "United Kingdom": {
+      "country": "United Kingdom",
+      "tea_rate_pct": 11.5,
+      "perceived_opportunity_pct": 45.2,
+      "fear_of_failure_pct": 47.8,
+      "entrepreneurial_intentions_pct": 12.8,
+      "national_entrepreneurship_index": 5.0,
+      "commercial_infrastructure_score": 6.5,
+      "ease_of_starting_score": 6.7,
+      "survey_year": 2023
+    },
+    "Germany": {
+      "country": "Germany",
+      "tea_rate_pct": 8.4,
+      "perceived_opportunity_pct": 41.5,
+      "fear_of_failure_pct": 44.2,
+      "entrepreneurial_intentions_pct": 9.2,
+      "national_entrepreneurship_index": 5.2,
+      "commercial_infrastructure_score": 7.2,
+      "ease_of_starting_score": 6.0,
+      "survey_year": 2023
+    }
+  }
+}

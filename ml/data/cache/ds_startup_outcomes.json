@@ -1,0 +1,43 @@
+{
+  "dataset_id": "ds_startup_outcomes",
+  "cached_at": "2026-11-21T12:21:09.131497+00:00",
+  "expires_at": "2026-11-26T12:21:09.131497+00:00",
+  "source_status": "LIVE_RETRIEVED",
+  "data": {
+    "total_records": 66368,
+    "status_distribution": {
+      "acquired": 5549,
+      "closed": 6238,
+      "ipo": 1547,
+      "operating": 53034
+    },
+    "resolved_cohort_success_rate": 0.532,
+    "failure_patterns": {
+      "cash_exhaustion": {
+        "pattern": "Cash Exhaustion / Sub-3 Month Runway",
+        "description": "Fixed monthly overhead outpaced incoming cashflow before unit economics stabilized.",
+        "prevention_strategy": "Maintain 3\u20136 months working capital reserve; reduce non-essential early fixed burn.",
+        "frequency_pct": 38.0
+      },
+      "lack_of_market_need": {
+        "pattern": "Building Without Direct Customer Validation",
+        "description": "Product built based on unvalidated founder hypotheses without paying pilot commitments.",
+        "prevention_strategy": "Conduct at least 10\u201315 discovery interviews and secure 3 signed letters of intent before scaling spend.",
+        "frequency_pct": 35.0
+      },
+      "flawed_unit_economics": {
+        "pattern": "Negative Unit Contribution Margin",
+        "description": "Direct cost of fulfillment (COGS + CAC) exceeded customer lifetime revenue.",
+        "prevention_strategy": "Model variable delivery costs and ensure contribution margin per unit exceeds 25%.",
+        "frequency_pct": 29.0
+      },
+      "incumbent_clone_without_wedge": {
+        "pattern": "Saturated Incumbent Competition Without Local Wedge",
+        "description": "Directly challenged well-funded incumbents with identical feature set and no geographic or niche advantage.",
+        "prevention_strategy": "Focus on an underserved vertical niche or localized municipal customer base before broader expansion.",
+        "frequency_pct": 22.0
+      }
+    },
+    "data_source": "Crunchbase Venture Cohorts"
+  }
+}
