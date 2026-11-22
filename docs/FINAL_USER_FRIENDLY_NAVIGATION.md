@@ -225,7 +225,7 @@ cd FounderForge-AI
 # source .venv/bin/activate    # On Linux/macOS
 
 # Start FastAPI backend on port 8000
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 Backend will be live at: `http://127.0.0.1:8000`  
 Interactive API Documentation: `http://127.0.0.1:8000/docs`  
