@@ -1,5 +1,5 @@
 """Datasets API endpoint for FounderForge AI 2.0."""
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from app.services.dataset_registry import dataset_registry
 
 router = APIRouter(prefix="/api/datasets", tags=["datasets"])
@@ -20,5 +20,5 @@ def get_dataset(dataset_id: str):
     """Retrieves detailed metadata for a specific dataset."""
     ds = dataset_registry.get_dataset(dataset_id)
     if not ds:
-        return {"error": "Dataset not found", "dataset_id": dataset_id}
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found.")
     return ds

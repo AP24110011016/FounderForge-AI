@@ -27,6 +27,7 @@ from app.api.routes import (
     ideas,
     market,
     reports,
+    tasks,
     validation,
 )
 from app.core.config import settings
@@ -35,9 +36,11 @@ from app.core.logging import get_correlation_id, setup_logging
 from app.core.middleware import (
     CorrelationIdMiddleware,
     RequestLoggingMiddleware,
+    RequestSizeLimitMiddleware,
     SecurityHeadersMiddleware,
 )
 from app.database.connection import close_db, init_db, ping_db
+from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 
 logger = logging.getLogger("founderforge.main")
 
@@ -92,6 +95,7 @@ app = FastAPI(
 )
 
 # Register Middlewares
+app.add_middleware(RequestSizeLimitMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(CorrelationIdMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
@@ -156,6 +160,57 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
     )
 
 
+@app.exception_handler(SQLAlchemyError)
+async def handle_sqlalchemy_exception(request: Request, exc: SQLAlchemyError):
+    """Sanitizes database exceptions, preventing table schema or credential exposure."""
+    req_id = getattr(request.state, "request_id", None) or get_correlation_id()
+    logger.error(
+        f"Database error on {request.method} {request.url.path} [req:{req_id}]: {exc}",
+        exc_info=True,
+    )
+    if isinstance(exc, IntegrityError):
+        return JSONResponse(
+            status_code=409,
+            content={
+                "detail": "A data integrity conflict occurred (e.g. duplicate key or constraint violation).",
+                "error_code": "DATA_INTEGRITY_CONFLICT",
+                "request_id": req_id,
+            },
+        )
+    if isinstance(exc, OperationalError):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": "Database service is temporarily busy or unavailable. Please retry shortly.",
+                "error_code": "DATABASE_UNAVAILABLE",
+                "request_id": req_id,
+            },
+        )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "A database operation error occurred.",
+            "error_code": "DATABASE_ERROR",
+            "request_id": req_id,
+        },
+    )
+
+
+@app.exception_handler(TimeoutError)
+async def handle_timeout_exception(request: Request, exc: TimeoutError):
+    """Handles operational timeout exceptions with HTTP 504."""
+    req_id = getattr(request.state, "request_id", None) or get_correlation_id()
+    logger.warning(f"Timeout on {request.method} {request.url.path} [req:{req_id}]: {exc}")
+    return JSONResponse(
+        status_code=504,
+        content={
+            "detail": "Operation timed out. Please retry.",
+            "error_code": "GATEWAY_TIMEOUT",
+            "request_id": req_id,
+        },
+    )
+
+
 @app.exception_handler(Exception)
 async def handle_unexpected_exception(request: Request, exc: Exception):
     """Catches unhandled errors, preventing internal stack trace leaks in production."""
@@ -182,7 +237,7 @@ async def handle_unexpected_exception(request: Request, exc: Exception):
 # ---------------------------------------------------------------------------
 # API Route Registration
 # ---------------------------------------------------------------------------
-for r in (auth, ideas, validation, classification, city_intelligence, market, competitors, forecasts, reports, datasets):
+for r in (auth, ideas, validation, classification, city_intelligence, market, competitors, forecasts, reports, datasets, tasks):
     app.include_router(r.router)
 
 

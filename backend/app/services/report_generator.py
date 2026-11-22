@@ -24,7 +24,8 @@ logger = logging.getLogger(__name__)
 def _safe_connector_fetch(fetch_fn: Callable[[], Any], fallback: Any, source_name: str = "external") -> Any:
     """Safely executes an external connector call, isolating unexpected failures from the report pipeline."""
     try:
-        return fetch_fn()
+        res = fetch_fn()
+        return res if res is not None else fallback
     except Exception as e:
         logger.warning(f"Resilient isolation: external connector {source_name} failed: {e}. Falling back gracefully.")
         return fallback

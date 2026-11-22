@@ -1,8 +1,8 @@
 """Domain and Application Exceptions for FounderForge AI 2.0.
 
 Provides a clean exception hierarchy for domain errors, database entity
-lookups, input validation, and external service failures without leaking
-internal stack traces or raw database errors to clients.
+lookups, input validation, external service failures, idempotency conflicts,
+and resource size limits without leaking internal stack traces or raw database errors.
 """
 from typing import Any, Optional
 
@@ -24,7 +24,7 @@ class FounderForgeException(Exception):
         self.details = details or {}
 
     def to_dict(self, request_id: Optional[str] = None) -> dict[str, Any]:
-        """Serializes error to API response dictionary."""
+        """Serializes error to standard API response dictionary, preserving detail field."""
         payload: dict[str, Any] = {
             "detail": self.message,
             "error_code": self.code,
@@ -71,11 +71,59 @@ class ConflictError(FounderForgeException):
         super().__init__(message=message, code=code, status_code=409, details=details)
 
 
+class IdempotencyConflictError(FounderForgeException):
+    """Raised when an operation with the same idempotency key is already in progress."""
+
+    def __init__(
+        self,
+        message: str = "An operation with this idempotency key is currently in progress. Please wait.",
+        code: str = "IDEMPOTENT_OPERATION_IN_PROGRESS",
+        details: Optional[dict[str, Any]] = None,
+    ):
+        super().__init__(message=message, code=code, status_code=409, details=details)
+
+
+class PayloadTooLargeError(FounderForgeException):
+    """Raised when incoming request payload exceeds permitted size limits."""
+
+    def __init__(
+        self,
+        message: str = "Request payload exceeds maximum allowed size.",
+        code: str = "PAYLOAD_TOO_LARGE",
+        details: Optional[dict[str, Any]] = None,
+    ):
+        super().__init__(message=message, code=code, status_code=413, details=details)
+
+
+class DatabaseUnavailableError(FounderForgeException):
+    """Raised when the database engine is unreachable or experiencing operational locks."""
+
+    def __init__(
+        self,
+        message: str = "Database service is temporarily unavailable. Please retry shortly.",
+        code: str = "DATABASE_UNAVAILABLE",
+        details: Optional[dict[str, Any]] = None,
+    ):
+        super().__init__(message=message, code=code, status_code=503, details=details)
+
+
 class ExternalServiceError(FounderForgeException):
     """Raised when an upstream external API connector fails or is unreachable."""
 
     def __init__(self, message: str = "External service unavailable", code: str = "EXTERNAL_SERVICE_ERROR", details: Optional[dict[str, Any]] = None):
         super().__init__(message=message, code=code, status_code=502, details=details)
+
+
+class GatewayTimeoutError(FounderForgeException):
+    """Raised when an external connector or internal processing times out."""
+
+    def __init__(
+        self,
+        message: str = "Operation timed out. Please retry.",
+        code: str = "GATEWAY_TIMEOUT",
+        details: Optional[dict[str, Any]] = None,
+    ):
+        super().__init__(message=message, code=code, status_code=504, details=details)
 
 
 class ConfigurationError(FounderForgeException):

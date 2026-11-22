@@ -77,9 +77,13 @@ class Settings:
         r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     )
 
-    # External Data Connectors
+    # External Data Connectors & API Reliability (Phase 4.4)
     CONNECTOR_TIMEOUT_SECONDS: int = int(os.getenv("CONNECTOR_TIMEOUT_SECONDS", "5"))
     CONNECTOR_MAX_RETRIES: int = int(os.getenv("CONNECTOR_MAX_RETRIES", "1"))
+    MAX_REQUEST_BODY_BYTES: int = int(os.getenv("MAX_REQUEST_BODY_BYTES", "5242880"))  # 5 MB max payload
+    IDEMPOTENCY_TTL_SECONDS: int = int(os.getenv("IDEMPOTENCY_TTL_SECONDS", "3600"))  # 1 hour
+    DEFAULT_PAGE_SIZE: int = int(os.getenv("DEFAULT_PAGE_SIZE", "50"))
+    MAX_PAGE_SIZE: int = int(os.getenv("MAX_PAGE_SIZE", "100"))
 
     # Cache & File Storage
     CACHE_TTL_HOURS: int = int(os.getenv("CACHE_TTL_HOURS", "48"))
@@ -178,6 +182,10 @@ class Settings:
             "cors_origins_count": len(self.CORS_ORIGINS),
             "connector_timeout_seconds": self.CONNECTOR_TIMEOUT_SECONDS,
             "connector_max_retries": self.CONNECTOR_MAX_RETRIES,
+            "max_request_body_bytes": self.MAX_REQUEST_BODY_BYTES,
+            "idempotency_ttl_seconds": self.IDEMPOTENCY_TTL_SECONDS,
+            "default_page_size": self.DEFAULT_PAGE_SIZE,
+            "max_page_size": self.MAX_PAGE_SIZE,
             "cache_ttl_hours": self.CACHE_TTL_HOURS,
             "cache_dir": str(self.CACHE_DIR),
             "log_level": self.LOG_LEVEL,

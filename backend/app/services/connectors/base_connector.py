@@ -11,10 +11,13 @@ from datetime import datetime, timedelta, timezone
 import json
 import logging
 from pathlib import Path
+import random
 import time
 from typing import Any, Optional
 import urllib.error
 import urllib.request
+
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -93,11 +96,19 @@ class BaseDatasetConnector(ABC):
         except Exception as e:
             logger.warning(f"Error writing cache for {self.dataset_id}: {e}")
 
-    def fetch_json(self, url: str, timeout: int = 5, retries: int = 1, backoff_factor: float = 0.4) -> Optional[Any]:
-        """Performs HTTP GET with timeout, retries, and exponential backoff.
-        
-        Returns parsed JSON or None if unavailable.
+    def fetch_json(
+        self,
+        url: str,
+        timeout: Optional[int] = None,
+        retries: Optional[int] = None,
+        backoff_factor: float = 0.4,
+    ) -> Optional[Any]:
+        """Performs HTTP GET with configurable timeout, bounded retries, jittered exponential backoff,
+        and HTTP 429 Retry-After handling. Returns parsed JSON or None if unavailable.
         """
+        eff_timeout = timeout if timeout is not None else getattr(settings, "CONNECTOR_TIMEOUT_SECONDS", 5)
+        eff_retries = retries if retries is not None else getattr(settings, "CONNECTOR_MAX_RETRIES", 1)
+
         req = urllib.request.Request(
             url,
             headers={
@@ -105,30 +116,44 @@ class BaseDatasetConnector(ABC):
                 "Accept": "application/json",
             },
         )
-        for attempt in range(retries + 1):
+        for attempt in range(eff_retries + 1):
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                with urllib.request.urlopen(req, timeout=eff_timeout) as resp:
                     if resp.status == 200:
                         raw = resp.read().decode("utf-8")
                         return json.loads(raw)
             except urllib.error.HTTPError as he:
                 if he.code == 429:
-                    logger.warning(f"External API rate limited (HTTP 429) on {url}.")
+                    retry_after_hdr = he.headers.get("Retry-After")
+                    logger.warning(f"External API rate limited (HTTP 429) on {url}. Retry-After: {retry_after_hdr}")
+                    if retry_after_hdr and attempt < eff_retries:
+                        try:
+                            retry_after = float(retry_after_hdr)
+                            if 0 < retry_after <= 2.0:
+                                time.sleep(retry_after + random.uniform(0.05, 0.15))
+                                continue
+                        except (ValueError, TypeError):
+                            pass
                     break
                 elif he.code in (401, 403):
                     logger.warning(f"External API auth/permission required (HTTP {he.code}) on {url}.")
                     break
-                elif he.code >= 500 and attempt < retries:
-                    time.sleep(backoff_factor * (2 ** attempt))
+                elif he.code >= 500 and attempt < eff_retries:
+                    sleep_sec = backoff_factor * (2 ** attempt) + random.uniform(0.05, 0.2)
+                    time.sleep(sleep_sec)
                     continue
                 else:
                     logger.info(f"External API HTTP error {he.code} on {url}.")
                     break
-            except (urllib.error.URLError, TimeoutError) as e:
-                if attempt < retries:
-                    time.sleep(backoff_factor * (2 ** attempt))
+            except (urllib.error.URLError, TimeoutError, ConnectionResetError) as e:
+                if attempt < eff_retries:
+                    sleep_sec = backoff_factor * (2 ** attempt) + random.uniform(0.05, 0.2)
+                    time.sleep(sleep_sec)
                     continue
                 logger.info(f"External API call to {url} timed out or offline: {e}. Graceful fallback engaged.")
+                break
+            except (json.JSONDecodeError, UnicodeDecodeError) as e:
+                logger.warning(f"Malformed response payload from {url}: {e}")
                 break
             except Exception as e:
                 logger.warning(f"Unexpected error querying {url}: {e}")

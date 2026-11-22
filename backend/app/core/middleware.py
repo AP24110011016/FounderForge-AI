@@ -3,7 +3,9 @@
 Provides:
 - Request correlation ID extraction/generation (X-Request-ID)
 - Contextvar correlation propagation for loggers and error responses
-- Non-invasive HTTP request/response metrics logging
+- Non-invasive HTTP request/response metrics and latency tracking (X-Process-Time)
+- Request size protection against oversized payloads (HTTP 413)
+- Defensive HTTP security headers
 """
 import logging
 import re
@@ -12,8 +14,10 @@ from typing import Callable
 import uuid
 
 from fastapi import Request, Response
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.core.config import settings
 from app.core.logging import get_correlation_id, set_correlation_id
 
 logger = logging.getLogger("founderforge.access")
@@ -57,6 +61,35 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
             set_correlation_id(None)
 
 
+class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
+    """Enforces maximum incoming request body size to guard against Denial of Service."""
+
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        content_length_header = request.headers.get("content-length")
+        max_bytes = getattr(settings, "MAX_REQUEST_BODY_BYTES", 5242880)
+
+        if content_length_header:
+            try:
+                content_length = int(content_length_header)
+                if content_length > max_bytes:
+                    req_id = getattr(request.state, "request_id", None) or get_correlation_id()
+                    logger.warning(
+                        f"Request rejected: content-length {content_length} exceeds limit {max_bytes} on {request.method} {request.url.path}"
+                    )
+                    return JSONResponse(
+                        status_code=413,
+                        content={
+                            "detail": f"Request payload exceeds maximum allowed size of {max_bytes} bytes.",
+                            "error_code": "PAYLOAD_TOO_LARGE",
+                            "request_id": req_id,
+                        },
+                    )
+            except ValueError:
+                pass
+
+        return await call_next(request)
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Injects defensive HTTP security response headers into all API responses."""
 
@@ -79,29 +112,29 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
-    """Logs HTTP request completion with method, path, status, and duration."""
+    """Logs HTTP request completion with method, path, status, and duration, injecting latency headers."""
 
     # Paths excluded from access logging to prevent noisy logs
     SILENT_PATHS = {"/health", "/api/health", "/ready", "/api/ready"}
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        if request.url.path in self.SILENT_PATHS:
-            return await call_next(request)
-
         start_time = time.perf_counter()
         req_id = getattr(request.state, "request_id", None) or get_correlation_id() or "-"
 
         try:
             response = await call_next(request)
             elapsed_ms = (time.perf_counter() - start_time) * 1000
-            client_host = request.client.host if request.client else "unknown"
-            logger.info(
-                f"{request.method} {request.url.path} -> {response.status_code} ({elapsed_ms:.1f}ms) [client:{client_host}]"
-            )
+            response.headers["X-Process-Time"] = f"{elapsed_ms:.2f}ms"
+            if request.url.path not in self.SILENT_PATHS:
+                client_host = request.client.host if request.client else "unknown"
+                logger.info(
+                    f"{request.method} {request.url.path} -> {response.status_code} ({elapsed_ms:.1f}ms) [client:{client_host}]"
+                )
             return response
         except Exception:
             elapsed_ms = (time.perf_counter() - start_time) * 1000
-            logger.error(
-                f"{request.method} {request.url.path} -> UNCAUGHT EXCEPTION ({elapsed_ms:.1f}ms)"
-            )
+            if request.url.path not in self.SILENT_PATHS:
+                logger.error(
+                    f"{request.method} {request.url.path} -> UNCAUGHT EXCEPTION ({elapsed_ms:.1f}ms)"
+                )
             raise

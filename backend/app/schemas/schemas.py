@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -36,31 +36,31 @@ class MessageResponse(BaseModel):
 
 class IdeaIn(BaseModel):
     title: str = Field(min_length=2, max_length=200)
-    problem: str = Field(default="", min_length=0)
-    solution: str = Field(default="", min_length=0)
-    description: str = ""
-    industry: str = Field(default="", description="Founder-selected primary industry / category")
-    target_customer: str = ""
-    revenue_model: str = ""
-    city: str = "India"
-    state: str = ""
-    country: str = "India"
-    region: str = "India"
-    budget_range: str = "₹2–5 lakh"
-    budget_amount: float | None = None
-    currency: str = "INR"
-    business_type: str = "hybrid"  # online, offline, hybrid
-    founder_experience: str = ""
-    available_resources: str = ""
-    launch_timeline: str = ""
+    problem: str = Field(default="", max_length=5000)
+    solution: str = Field(default="", max_length=5000)
+    description: str = Field(default="", max_length=10000)
+    industry: str = Field(default="", max_length=100, description="Founder-selected primary industry / category")
+    target_customer: str = Field(default="", max_length=200)
+    revenue_model: str = Field(default="", max_length=100)
+    city: str = Field(default="India", max_length=100)
+    state: str = Field(default="", max_length=100)
+    country: str = Field(default="India", max_length=100)
+    region: str = Field(default="India", max_length=100)
+    budget_range: str = Field(default="₹2–5 lakh", max_length=100)
+    budget_amount: Optional[float] = Field(default=None, ge=0.0, le=100_000_000_000.0)
+    currency: str = Field(default="INR", max_length=10)
+    business_type: str = Field(default="hybrid", max_length=50)  # online, offline, hybrid
+    founder_experience: str = Field(default="", max_length=500)
+    available_resources: str = Field(default="", max_length=1000)
+    launch_timeline: str = Field(default="", max_length=100)
     # Legacy / financial scenario controls
-    customers: int = Field(default=300, ge=0)
-    orders_per_customer: float = Field(default=8, ge=0)
-    revenue_per_order: float = Field(default=15, ge=0)
-    monthly_costs: float = Field(default=0, ge=0)
-    interviews_done: int = Field(default=0, ge=0)
-    paying_customers: int = Field(default=0, ge=0)
-    team_size: int = Field(default=1, ge=1)
+    customers: int = Field(default=300, ge=0, le=100_000_000)
+    orders_per_customer: float = Field(default=8.0, ge=0.0, le=1_000_000.0)
+    revenue_per_order: float = Field(default=15.0, ge=0.0, le=100_000_000.0)
+    monthly_costs: float = Field(default=0.0, ge=0.0, le=100_000_000_000.0)
+    interviews_done: int = Field(default=0, ge=0, le=100_000)
+    paying_customers: int = Field(default=0, ge=0, le=100_000_000)
+    team_size: int = Field(default=1, ge=1, le=10_000)
 
 
 class IdeaOut(BaseModel):
@@ -83,26 +83,37 @@ class ReportOut(BaseModel):
 
 
 class ScenarioIn(BaseModel):
-    customers: int = Field(default=300, ge=0)
-    orders_per_customer: float = Field(default=8, ge=0)
-    revenue_per_order: float = Field(default=15, ge=0)
-    monthly_costs: float = Field(default=0, ge=0)
-    monthly_growth: float = Field(default=0.08, ge=-1, le=5)
-    monthly_churn: float = Field(default=0.05, ge=0, le=1)
-    months: int = Field(default=12, ge=1, le=36)
+    customers: int = Field(default=300, ge=0, le=100_000_000)
+    orders_per_customer: float = Field(default=8.0, ge=0.0, le=1_000_000.0)
+    revenue_per_order: float = Field(default=15.0, ge=0.0, le=100_000_000.0)
+    monthly_costs: float = Field(default=0.0, ge=0.0, le=100_000_000_000.0)
+    monthly_growth: float = Field(default=0.08, ge=-1.0, le=10.0)
+    monthly_churn: float = Field(default=0.05, ge=0.0, le=1.0)
+    months: int = Field(default=12, ge=1, le=120)
 
 
 class ClassifyIn(BaseModel):
-    text: str
-    title: str = ""
-    problem: str = ""
-    solution: str = ""
+    text: str = Field(min_length=1, max_length=10000)
+    title: str = Field(default="", max_length=200)
+    problem: str = Field(default="", max_length=5000)
+    solution: str = Field(default="", max_length=5000)
 
 
 class CityQueryIn(BaseModel):
-    city: str
-    state: str = ""
-    country: str = ""
-    industry: str = "Tech"
-    budget_amount: float = 200000.0
-    currency: str = "INR"
+    city: str = Field(min_length=1, max_length=100)
+    state: str = Field(default="", max_length=100)
+    country: str = Field(default="", max_length=100)
+    industry: str = Field(default="Tech", max_length=100)
+    budget_amount: float = Field(default=200000.0, ge=0.0, le=100_000_000_000.0)
+    currency: str = Field(default="INR", max_length=10)
+
+
+class TaskStatusOut(BaseModel):
+    task_id: str
+    task_type: str
+    status: str
+    created_at: str
+    started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    result: Optional[Any] = None
+    error: Optional[str] = None

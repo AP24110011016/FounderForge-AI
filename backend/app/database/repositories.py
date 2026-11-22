@@ -82,16 +82,36 @@ def get_idea(db: Session, idea_id: int, user_id: int) -> Optional[Idea]:
     return None
 
 
-def list_ideas(db: Session, user_id: int) -> list[Idea]:
-    """Lists ideas for the user with strict tenant isolation."""
+def count_ideas(db: Session, user_id: int) -> int:
+    """Returns the total number of ideas accessible to this user."""
     if settings.DEMO_MODE and is_demo_user(db, user_id):
-        ideas = db.query(Idea).filter(Idea.user_id == user_id).order_by(Idea.id.desc()).all()
-        if not ideas:
-            return db.query(Idea).order_by(Idea.id.desc()).all()
-        return ideas
+        cnt = db.query(Idea).filter(Idea.user_id == user_id).count()
+        if cnt == 0:
+            return db.query(Idea).count()
+        return cnt
+    return db.query(Idea).filter(Idea.user_id == user_id).count()
 
-    # Explicitly authenticated non-demo users ONLY see their own ideas
-    return db.query(Idea).filter(Idea.user_id == user_id).order_by(Idea.id.desc()).all()
+
+def list_ideas(
+    db: Session,
+    user_id: int,
+    limit: Optional[int] = None,
+    offset: int = 0,
+) -> list[Idea]:
+    """Lists ideas for the user with strict tenant isolation and optional pagination."""
+    if settings.DEMO_MODE and is_demo_user(db, user_id):
+        query = db.query(Idea).filter(Idea.user_id == user_id).order_by(Idea.id.desc())
+        if query.count() == 0:
+            query = db.query(Idea).order_by(Idea.id.desc())
+    else:
+        query = db.query(Idea).filter(Idea.user_id == user_id).order_by(Idea.id.desc())
+
+    if offset > 0:
+        query = query.offset(offset)
+    if limit is not None and limit > 0:
+        query = query.limit(limit)
+
+    return query.all()
 
 
 def create_report(db: Session, idea: Idea, data: dict) -> Report:
@@ -124,15 +144,36 @@ def get_report(db: Session, report_id: int, user_id: int) -> Optional[Report]:
     return None
 
 
-def list_reports(db: Session, user_id: int) -> list[Report]:
-    """Lists validation reports for the current user with strict tenant isolation."""
+def count_reports(db: Session, user_id: int) -> int:
+    """Returns the total number of reports accessible to this user."""
     if settings.DEMO_MODE and is_demo_user(db, user_id):
-        reports = db.query(Report).filter(Report.user_id == user_id).order_by(Report.id.desc()).all()
-        if not reports:
-            return db.query(Report).order_by(Report.id.desc()).all()
-        return reports
+        cnt = db.query(Report).filter(Report.user_id == user_id).count()
+        if cnt == 0:
+            return db.query(Report).count()
+        return cnt
+    return db.query(Report).filter(Report.user_id == user_id).count()
 
-    return db.query(Report).filter(Report.user_id == user_id).order_by(Report.id.desc()).all()
+
+def list_reports(
+    db: Session,
+    user_id: int,
+    limit: Optional[int] = None,
+    offset: int = 0,
+) -> list[Report]:
+    """Lists validation reports for the current user with strict tenant isolation and optional pagination."""
+    if settings.DEMO_MODE and is_demo_user(db, user_id):
+        query = db.query(Report).filter(Report.user_id == user_id).order_by(Report.id.desc())
+        if query.count() == 0:
+            query = db.query(Report).order_by(Report.id.desc())
+    else:
+        query = db.query(Report).filter(Report.user_id == user_id).order_by(Report.id.desc())
+
+    if offset > 0:
+        query = query.offset(offset)
+    if limit is not None and limit > 0:
+        query = query.limit(limit)
+
+    return query.all()
 
 
 def latest_report_for_idea(db: Session, idea_id: int, user_id: int) -> Optional[Report]:
