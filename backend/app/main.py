@@ -23,6 +23,7 @@ from app.api.routes import (
     classification,
     competitors,
     datasets,
+    feedback,
     forecasts,
     ideas,
     market,
@@ -249,7 +250,7 @@ async def handle_unexpected_exception(request: Request, exc: Exception):
 # ---------------------------------------------------------------------------
 # API Route Registration
 # ---------------------------------------------------------------------------
-for r in (auth, ideas, validation, classification, city_intelligence, market, competitors, forecasts, reports, datasets, tasks):
+for r in (auth, ideas, validation, classification, city_intelligence, market, competitors, forecasts, reports, datasets, tasks, feedback):
     app.include_router(r.router)
 
 

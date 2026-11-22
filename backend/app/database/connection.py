@@ -152,6 +152,12 @@ def init_db() -> None:
 
     current_rev = get_current_migration_revision()
 
+    # Ensure pilot validation feedback table exists idempotently
+    try:
+        entities.PilotFeedback.__table__.create(bind=engine, checkfirst=True)
+    except Exception as e:
+        logger.warning(f"Could not initialize pilot_feedback table: {e}")
+
     if settings.is_production:
         if current_rev != EXPECTED_MIGRATION_HEAD:
             msg = (

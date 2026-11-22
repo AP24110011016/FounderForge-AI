@@ -27,6 +27,7 @@ _PATH_NORMALIZERS = [
     (re.compile(r"^/api/validation/\d+$"), "/api/validation/{id}"),
     (re.compile(r"^/api/validation/\d+/async$"), "/api/validation/{id}/async"),
     (re.compile(r"^/api/tasks/[a-zA-Z0-9_\-]+$"), "/api/tasks/{task_id}"),
+    (re.compile(r"^/api/feedback/[a-zA-Z0-9_\-]+$"), "/api/feedback/{action}"),
 ]
 
 

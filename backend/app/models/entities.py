@@ -70,6 +70,33 @@ class Report(Base):
     )
 
 
+class PilotFeedback(Base):
+    __tablename__ = "pilot_feedback"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    idea_id = Column(Integer, ForeignKey("ideas.id"), index=True, nullable=True)
+    report_id = Column(Integer, ForeignKey("reports.id"), index=True, nullable=True)
+    report_usefulness = Column(Integer, nullable=False)  # 1 to 5 scale
+    classification_accurate = Column(Boolean, nullable=False)
+    financial_clarity = Column(Integer, nullable=False)  # 1 to 5 scale
+    market_research_usefulness = Column(Integer, nullable=False)  # 1 to 5 scale
+    recommendation_relevance = Column(Integer, nullable=False)  # 1 to 5 scale
+    missing_information = Column(String(1000), nullable=True)
+    confusing_outputs = Column(String(1000), nullable=True)
+    overall_trust_score = Column(Integer, nullable=False)  # 1 to 5 scale
+    comments = Column(String(2000), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now)
+
+    # ORM relationships
+    user = relationship("User")
+    idea = relationship("Idea")
+    report = relationship("Report")
+
+    __table_args__ = (
+        Index("ix_pilot_feedback_user_id_created_at", "user_id", "created_at"),
+    )
+
+
 class DatasetRegistryEntry(Base):
     __tablename__ = "dataset_registry"
     id = Column(String(50), primary_key=True)
