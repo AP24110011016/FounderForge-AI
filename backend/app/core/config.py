@@ -46,10 +46,14 @@ class Settings:
     _default_debug = "false" if os.getenv("ENVIRONMENT", "development").lower() == "production" else "true"
     DEBUG: bool = os.getenv("DEBUG", _default_debug).lower() in ("true", "1", "yes")
 
-    # Database Configuration
+    # Database Configuration & Reliability (Phase 4.3)
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./founderforge.db")
     DB_POOL_PRE_PING: bool = os.getenv("DB_POOL_PRE_PING", "true").lower() in ("true", "1", "yes")
     DB_ECHO: bool = os.getenv("DB_ECHO", "false").lower() in ("true", "1", "yes")
+    DB_TIMEOUT_SECONDS: float = float(os.getenv("DB_TIMEOUT_SECONDS", "10.0"))
+    DB_WAL_MODE: bool = os.getenv("DB_WAL_MODE", "true").lower() in ("true", "1", "yes")
+    DB_SYNCHRONOUS: str = os.getenv("DB_SYNCHRONOUS", "NORMAL").upper()
+    BACKUP_DIR: Path = Path(os.getenv("BACKUP_DIR", ROOT / "backend" / "backups"))
 
     # Security & Authentication
     SECRET_KEY: str = os.getenv("SECRET_KEY", "change-me-in-production")
@@ -143,6 +147,11 @@ class Settings:
         except Exception as e:
             warnings.append(f"Could not create reports directory {self.REPORT_OUTPUT_DIR}: {e}")
 
+        try:
+            self.BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        except Exception as e:
+            warnings.append(f"Could not create backup directory {self.BACKUP_DIR}: {e}")
+
         # Check ML artifacts
         if not self.ML_ARTIFACTS_DIR.exists():
             warnings.append(f"ML artifacts directory not found at {self.ML_ARTIFACTS_DIR}")
@@ -159,6 +168,9 @@ class Settings:
             "api_prefix": self.API_PREFIX,
             "database_url_scheme": self.DATABASE_URL.split("://")[0] if "://" in self.DATABASE_URL else "unknown",
             "db_pool_pre_ping": self.DB_POOL_PRE_PING,
+            "db_timeout_seconds": self.DB_TIMEOUT_SECONDS,
+            "db_wal_mode": self.DB_WAL_MODE,
+            "backup_dir": str(self.BACKUP_DIR),
             "secret_key": "***MASKED***" if self.SECRET_KEY else "NOT_SET",
             "token_minutes": self.TOKEN_MINUTES,
             "algorithm": self.ALGORITHM,

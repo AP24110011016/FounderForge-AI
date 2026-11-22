@@ -1,0 +1,17 @@
+{
+  "source_path": "C:\\Users\\MANIKANTH\\Downloads\\FounderForge-AI\\FounderForge-AI\\founderforge.db",
+  "backup_path": "C:\\Users\\MANIKANTH\\Downloads\\FounderForge-AI\\FounderForge-AI\\backend\\backups\\founderforge_backup_20261122_073744_pre_migration_baseline.db",
+  "backup_filename": "founderforge_backup_20261122_073744_pre_migration_baseline.db",
+  "backup_size_bytes": 13705216,
+  "created_at": "2026-11-22T07:37:45.012808+00:00",
+  "sha256": "c0cea1e0e3ee4b4616be902ceb9455885768ce80ef03aeaed4604cf934c10cdd",
+  "integrity_status": "ok",
+  "foreign_key_violations": 0,
+  "table_counts": {
+    "dataset_registry": 0,
+    "ideas": 91,
+    "reports": 89,
+    "users": 17
+  },
+  "counts_matched": true
+}

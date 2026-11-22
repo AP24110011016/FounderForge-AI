@@ -1,6 +1,17 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+)
+from sqlalchemy.orm import relationship
 
 from app.database.connection import Base
 
@@ -18,6 +29,10 @@ class User(Base):
     is_admin = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now)
 
+    # ORM relationships
+    ideas = relationship("Idea", back_populates="user", cascade="all, delete-orphan")
+    reports = relationship("Report", back_populates="user", cascade="all, delete-orphan")
+
 
 class Idea(Base):
     __tablename__ = "ideas"
@@ -26,6 +41,14 @@ class Idea(Base):
     title = Column(String(200), nullable=False)
     payload = Column(JSON, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now)
+
+    # ORM relationships
+    user = relationship("User", back_populates="ideas")
+    reports = relationship("Report", back_populates="idea", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        Index("ix_ideas_user_id_created_at", "user_id", "created_at"),
+    )
 
 
 class Report(Base):
@@ -36,6 +59,15 @@ class Report(Base):
     overall_score = Column(Float, nullable=False)
     data = Column(JSON, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now)
+
+    # ORM relationships
+    idea = relationship("Idea", back_populates="reports")
+    user = relationship("User", back_populates="reports")
+
+    __table_args__ = (
+        Index("ix_reports_user_id_created_at", "user_id", "created_at"),
+        Index("ix_reports_idea_id_created_at", "idea_id", "created_at"),
+    )
 
 
 class DatasetRegistryEntry(Base):
