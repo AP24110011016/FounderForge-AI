@@ -1,4 +1,4 @@
-"""In-Memory Sliding Window Rate Limiter for FounderForge AI 2.0.
+"""In-Memory Sliding Window Rate Limiter for FounderForge AI.
 
 Provides brute-force and credential-stuffing protection on sensitive authentication
 endpoints (login and register) with IP tracking and configurable time windows.

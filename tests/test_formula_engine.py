@@ -1,4 +1,4 @@
-"""Unit tests for Central Mathematical Formula Engine in FounderForge AI 2.0."""
+"""Unit tests for Central Mathematical Formula Engine in FounderForge AI."""
 import pytest
 from app.services.formula_engine import formula_engine
 

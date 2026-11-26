@@ -1,5 +1,5 @@
 # =============================================================================
-# FounderForge AI 2.0 — Production Multi-Stage Dockerfile
+# FounderForge AI — Production Multi-Stage Dockerfile
 # =============================================================================
 # Stage 1: Build React 18 SPA Frontend with Node 20
 # Stage 2: Minimal, secure Python 3.12 runtime with non-root appuser

@@ -1,4 +1,4 @@
-"""Base connector for external dataset ingestion and API access in FounderForge AI 2.0.
+"""Base connector for external dataset ingestion and API access in FounderForge AI.
 
 Provides:
 - Resilient HTTP requests with timeouts and retries

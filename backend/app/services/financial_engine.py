@@ -1,4 +1,4 @@
-"""Universal Financial Intelligence and Unit Economics Engine for FounderForge AI 2.0.
+"""Universal Financial Intelligence and Unit Economics Engine for FounderForge AI.
 
 Provides rigorous, mathematically reconciled financial models across 25+ industries:
 - Separates Starting Budget, One-Time Setup Capex, 3-Month Working Capital Reserve, and Contingency Buffer.
@@ -15,7 +15,7 @@ Provides rigorous, mathematically reconciled financial models across 25+ industr
 """
 import math
 import re
-from typing import Any
+from typing import Any, Optional
 
 from app.services.city_intelligence import get_city_profile
 from app.services.formula_engine import formula_engine
@@ -79,6 +79,7 @@ def calculate_monthly_expenses(
     business_type: str = "hybrid",
     industry: str = "Startup",
     business_model: str = "B2B SaaS",
+    founder_monthly_opex: float = 0.0,
 ) -> dict[str, Any]:
     """Calculates realistic, location-benchmarked monthly fixed operating expenses (Opex)."""
     sym = "£" if currency == "GBP" else ("$" if currency == "USD" else "₹")
@@ -86,7 +87,10 @@ def calculate_monthly_expenses(
 
     is_pure_saas = "saas" in ind_lower or "software" in ind_lower or "cybersecurity" in ind_lower
     is_meal_subscription = any(k in ind_lower for k in ["meal subscription", "tiffin", "daily meal", "meal plan", "tiffin service"])
-    is_ev_battery = any(k in ind_lower for k in ["ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery"])
+    is_ev_battery = any(k in ind_lower for k in [
+        "ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery",
+        "battery swap", "battery swapping", "swapping station", "battery-as-a-service", "baas"
+    ])
     is_asset_heavy = any(k in ind_lower for k in ["manufacturing", "solar", "cleantech", "logistics", "biotech", "grocery", "dark store"]) or is_ev_battery
     is_pure_online = (business_type == "online" or is_pure_saas) and not is_meal_subscription and not is_ev_battery
 
@@ -155,6 +159,17 @@ def calculate_monthly_expenses(
         {"name": "Utilities & Operational Contingency", "cost": misc_val, "category": "Operations", "description": misc_desc},
     ]
 
+    if founder_monthly_opex > 0:
+        base_sum = sum(i["cost"] for i in items)
+        if base_sum > 0:
+            scale_ratio = founder_monthly_opex / base_sum
+            for i in items:
+                i["cost"] = round(i["cost"] * scale_ratio)
+            # Adjust difference on largest item to match exactly
+            diff = round(founder_monthly_opex - sum(i["cost"] for i in items))
+            if diff != 0:
+                items[1]["cost"] += diff
+
     total_opex = sum(i["cost"] for i in items)
     return {
         "items": items,
@@ -185,7 +200,10 @@ def calculate_setup_and_working_capital(
     is_ecommerce = "ecommerce" in ind_l or "d2c" in ind_l or "consumer brand" in ind_l
     is_grocery = "grocery" in ind_l or "supermarket" in ind_l or "quick commerce" in ind_l
     is_meal_subscription = any(k in ind_l for k in ["meal subscription", "tiffin", "daily meal", "meal plan", "tiffin service"])
-    is_ev_battery = any(k in ind_l for k in ["ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery"])
+    is_ev_battery = any(k in ind_l for k in [
+        "ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery",
+        "battery swap", "battery swapping", "swapping station", "battery-as-a-service", "baas"
+    ])
     is_drone = any(k in ind_l for k in ["drone", "pipeline inspection", "thermal inspection", "uav"])
     is_patent_legal = any(k in ind_l for k in ["patent", "legaltech", "prior art", "prior-art"])
     is_heavy_equipment = any(k in ind_l for k in ["excavator", "heavy equipment", "machinery rental", "crane", "heavy machinery"])
@@ -323,6 +341,7 @@ def calculate_unit_economics_and_profit(
     total_initial_investment: float,
     currency_symbol: str = "₹",
     sub_industry: str = "",
+    extra_assumptions: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """Universal Revenue and Unit Economics Dispatch Engine across all 13 monetization models."""
     b_mod_lower = business_model.lower()
@@ -330,8 +349,8 @@ def calculate_unit_economics_and_profit(
     sub_lower = sub_industry.lower()
     full_context = f"{ind_lower} {sub_lower} {b_mod_lower} {pricing_metric.lower()}"
 
-    # 1. Grocery Quick-Commerce & Supermarket Delivery
-    is_grocery = any(w in full_context for w in ["grocery", "groceries", "supermarket", "dark store", "fresh produce", "vegetables", "quick commerce", "quick-commerce"])
+    # 1. Grocery Quick-Commerce & Supermarket Delivery (Only for food & retail delivery, never AgriTech produce trading)
+    is_grocery = any(w in full_context for w in ["grocery", "groceries", "supermarket delivery", "dark store", "quick commerce", "quick-commerce"]) and "agri" not in ind_lower
 
     # 2. Campus & Hostel Meal Delivery
     is_campus_food = any(w in full_context for w in ["campus", "hostel", "canteen", "dormitory", "student meal"]) and any(w in full_context for w in ["food", "meal", "delivery", "dining", "bite", "eat", "eats"]) and not is_grocery
@@ -339,12 +358,36 @@ def calculate_unit_economics_and_profit(
     # 3. Restaurant Aggregator & Cloud Kitchens
     is_restaurant_food = any(w in full_context for w in ["restaurant aggregator", "food delivery aggregator", "restaurant delivery platform"]) and not is_grocery
 
-    # 4. AgriTech Custom Hiring / Equipment Rental
-    is_agri = any(w in full_context for w in ["agri", "tractor", "farm", "crop", "machinery", "harvester", "custom hiring"])
+    # 4. AgriTech Categories (Produce Marketplace, Equipment Rental, Machinery Sales, Crop SaaS, Inputs, D2C, Cold Chain)
     is_agri_produce_marketplace = any(w in full_context for w in [
-        "agricultural produce marketplace", "produce marketplace", "farm produce", "farm-to-business produce",
-        "agricultural produce", "produce procurement",
-    ])
+        "agricultural produce marketplace", "produce marketplace", "produce procurement", "farm produce",
+        "farm-to-business produce", "agricultural produce", "fresh produce", "crop trade", "wholesale produce", "mandi procurement"
+    ]) or ("agri" in ind_lower and "produce" in sub_lower)
+
+    is_agri_equipment = any(w in full_context for w in [
+        "machinery rental", "equipment rental", "custom hiring", "tractor rental", "harvester rental",
+        "farm mechanization", "rotavator rental", "machinery sharing"
+    ]) and not is_agri_produce_marketplace
+
+    is_agri_machinery_sales = any(w in full_context for w in [
+        "machinery sales", "tractor dealership", "equipment dealership", "tractor sales", "implement sales"
+    ]) and not is_agri_equipment and not is_agri_produce_marketplace
+
+    is_agri_crop_forecasting = any(w in full_context for w in [
+        "crop demand forecasting", "crop forecasting", "yield prediction", "agronomy saas", "crop analytics"
+    ]) and not is_agri_produce_marketplace
+
+    is_agri_input_mkt = any(w in full_context for w in [
+        "agri input", "seeds and fertilizers", "fertilizer delivery", "pesticides marketplace", "crop protection"
+    ]) and not is_agri_produce_marketplace
+
+    is_agri_d2c_produce = any(w in full_context for w in [
+        "farm to consumer", "farm-to-consumer", "d2c farm produce", "organic farm box", "farm fresh to doorstep"
+    ]) and not is_agri_produce_marketplace
+
+    is_agri_cold_chain = any(w in full_context for w in [
+        "cold chain", "refrigerated produce transport", "farm cold storage", "reefer truck"
+    ]) and not is_agri_produce_marketplace
 
     # 5. Streaming Media & Digital Subscriptions (SVOD)
     is_streaming = any(w in full_context for w in ["streaming", "stream", "video on demand", "vod", "netflix", "ott", "music streaming", "podcast"])
@@ -417,7 +460,11 @@ def calculate_unit_economics_and_profit(
     is_meal_subscription = any(w in full_context for w in ["meal subscription", "tiffin", "daily meal", "meal plan", "tiffin service", "subscription-based food", "office lunch subscription"]) and not is_grocery
 
     # 28. EV Battery Reuse & Clean Energy Marketplace
-    is_ev_battery_mkt = any(w in full_context for w in ["ev battery", "battery reuse", "battery resale", "second-life battery", "second-life energy storage", "bess", "battery repurposing", "revolt exchange"])
+    is_ev_battery_mkt = any(w in full_context for w in [
+        "ev battery", "battery reuse", "battery resale", "second-life battery", "second-life energy storage",
+        "bess", "battery repurposing", "revolt exchange", "battery swap", "battery swapping",
+        "swapping station", "battery-as-a-service", "baas", "battery kiosk", "swap kiosk", "swap station"
+    ])
 
     # 29. Drone Thermal Pipeline Inspection SaaS
     is_drone_inspection = any(w in full_context for w in ["drone inspection", "pipeline inspection", "thermal inspection", "drone-based", "infrastructure analytics", "pipeline monitoring"])
@@ -581,23 +628,48 @@ def calculate_unit_economics_and_profit(
         revenue_formula_explanation = f"{paying_units:,} diners × {orders_per_customer_input:g} orders/mo × {currency_symbol}{fee_per_order:g} platform fee"
 
     elif is_agri_produce_marketplace:
-        # Produce marketplaces earn a take-rate on the crop order value.  They
-        # are not machinery rental businesses, even though both serve farmers.
-        transactions = max(customers_input if customers_input != 300 else 120, 20)
-        avg_order_value = max(revenue_per_order_input if revenue_per_order_input > 200 else 3000.0, 500.0)
-        take_rate_pct = 10.0
-        gmv = transactions * avg_order_value
+        # B2B Agricultural Produce Marketplace & Procurement:
+        # Platform earns transaction commission (e.g. 5%) on gross merchandise value (GMV).
+        # Crucial distinction: 500 registered farmers must NOT be treated as 500 active transacting farmers.
+        extra = extra_assumptions or {}
+        reg_farmers = int(extra.get("registered_farmers") or 500)
+        bulk_buyers = int(extra.get("bulk_buyers") or 50)
+        avg_tx_val = float(
+            extra.get("avg_monthly_tx_per_farmer")
+            or extra.get("avg_order_value")
+            or (revenue_per_order_input if revenue_per_order_input > 2000 else 20000.0)
+        )
+        take_rate_pct = float(extra.get("commission_pct") or 5.0)
+
+        # Distinguish registered from active transacting farmers
+        # Base conservative adoption rate: 25% active in initial phase (125 active transacting farmers)
+        active_farmers = int(
+            extra.get("active_farmers")
+            or extra.get("active_transacting_farmers")
+            or (customers_input if customers_input not in [300, 0] else round(reg_farmers * 0.25))
+        )
+        active_farmers = max(active_farmers, 20)
+
+        gmv = round(active_farmers * avg_tx_val, 2)
         monthly_gross_revenue = round(gmv * (take_rate_pct / 100.0), 2)
-        cogs_rate = 0.16
+        cogs_rate = 0.12  # Payment gateway, escrow processing, dispute resolution buffer
         direct_cogs = round(monthly_gross_revenue * cogs_rate, 2)
         gross_profit = monthly_gross_revenue - direct_cogs
-        gross_contribution_per_unit = gross_profit / transactions
-        paying_units = transactions
-        unit_label = "completed produce procurement orders"
-        price_label = f"{currency_symbol}{round(avg_order_value * take_rate_pct / 100):,.0f} marketplace commission per order"
-        revenue_formula_explanation = f"{transactions} produce orders × {currency_symbol}{avg_order_value:,.0f} GMV/order @ 10% marketplace commission"
+        gross_contribution_per_unit = round(gross_profit / active_farmers, 2) if active_farmers > 0 else 0.0
+        paying_units = active_farmers
+        unit_label = "active transacting farmers (monthly wholesale produce orders)"
+        price_label = f"{currency_symbol}{round(avg_tx_val * (take_rate_pct / 100.0)):,.0f} platform commission / active farmer ({take_rate_pct:.0f}% on {currency_symbol}{avg_tx_val:,.0f} GMV)"
 
-    elif is_agri:
+        full_potential_gmv = round(reg_farmers * avg_tx_val, 2)
+        full_potential_revenue = round(full_potential_gmv * (take_rate_pct / 100.0), 2)
+        revenue_formula_explanation = (
+            f"{active_farmers:,} active transacting farmers × {currency_symbol}{avg_tx_val:,.0f} GMV/farmer "
+            f"@ {take_rate_pct:.0f}% commission = {currency_symbol}{monthly_gross_revenue:,.0f}/mo platform revenue "
+            f"(Base scenario: {round(active_farmers / reg_farmers * 100)}% active of {reg_farmers:,} registered farmers; "
+            f"Full potential: {currency_symbol}{full_potential_gmv:,.0f} GMV / {currency_symbol}{full_potential_revenue:,.0f}/mo revenue @ 100% transacting)"
+        )
+
+    elif is_agri_equipment:
         # AgriTech Equipment Sharing: machinery rental bookings × platform take
         rental_bookings = max(customers_input if customers_input != 300 else 60, 10)
         platform_take = max(revenue_per_order_input if revenue_per_order_input > 50 else 350.0, 100.0)
@@ -610,6 +682,82 @@ def calculate_unit_economics_and_profit(
         unit_label = "monthly equipment rental bookings"
         price_label = f"{currency_symbol}{platform_take:,.0f} marketplace commission per booking"
         revenue_formula_explanation = f"{rental_bookings} bookings × {currency_symbol}{platform_take:,.0f} platform commission"
+
+    elif is_agri_machinery_sales:
+        # Agricultural Machinery Sales: commercial tractors / equipment sold × dealership margin
+        units_sold = max(customers_input if customers_input != 300 else 3, 1)
+        unit_price = max(revenue_per_order_input if revenue_per_order_input > 50000 else 600000.0, 150000.0)
+        margin_pct = 8.0  # 8% commercial machinery dealership margin
+        total_sales_value = units_sold * unit_price
+        monthly_gross_revenue = round(total_sales_value * (margin_pct / 100.0), 2)
+        cogs_rate = 0.15  # PDI inspection, dealer logistics, transport insurance
+        direct_cogs = round(monthly_gross_revenue * cogs_rate, 2)
+        gross_profit = monthly_gross_revenue - direct_cogs
+        gross_contribution_per_unit = round(gross_profit / units_sold, 2)
+        paying_units = units_sold
+        unit_label = "commercial machinery units sold"
+        price_label = f"{currency_symbol}{round(unit_price * (margin_pct / 100.0)):,.0f} dealer margin / unit ({margin_pct:.0f}% on {currency_symbol}{unit_price:,.0f})"
+        revenue_formula_explanation = f"{units_sold} machinery sales × {currency_symbol}{unit_price:,.0f} price @ {margin_pct:.0f}% dealership margin"
+
+    elif is_agri_crop_forecasting:
+        # Crop Demand Forecasting SaaS: enterprise agribusiness / trader subscriptions
+        accounts = min(customers_input, 20) if customers_input == 300 else max(customers_input, 2)
+        sub_fee = max(revenue_per_order_input if revenue_per_order_input > 2000 else 12500.0, 5000.0)
+        monthly_gross_revenue = accounts * sub_fee
+        cogs_rate = 0.15  # Satellite imagery APIs, geospatial compute, weather data feeds
+        direct_cogs = monthly_gross_revenue * cogs_rate
+        gross_profit = monthly_gross_revenue - direct_cogs
+        gross_contribution_per_unit = sub_fee * (1.0 - cogs_rate)
+        paying_units = accounts
+        unit_label = "subscribed agribusiness enterprises"
+        price_label = f"{currency_symbol}{sub_fee:,.0f} / enterprise / month"
+        revenue_formula_explanation = f"{accounts} agribusinesses × {currency_symbol}{sub_fee:,.0f} monthly predictive crop SaaS"
+
+    elif is_agri_input_mkt:
+        # Agricultural Input Sourcing Marketplace: order volume × ATV × retail margin
+        orders = max(customers_input if customers_input != 300 else 150, 20)
+        atv = max(revenue_per_order_input if revenue_per_order_input > 500 else 4500.0, 1000.0)
+        margin_pct = 9.0  # 9% input distribution margin
+        gmv = orders * atv
+        monthly_gross_revenue = round(gmv * (margin_pct / 100.0), 2)
+        cogs_rate = 0.20  # Warehousing handling, batch testing, rural last-mile delivery
+        direct_cogs = round(monthly_gross_revenue * cogs_rate, 2)
+        gross_profit = monthly_gross_revenue - direct_cogs
+        gross_contribution_per_unit = round(gross_profit / orders, 2)
+        paying_units = orders
+        unit_label = "fulfilled agri-input orders"
+        price_label = f"{currency_symbol}{round(atv * (margin_pct / 100.0)):,.0f} margin / order (9% on {currency_symbol}{atv:,.0f} input order)"
+        revenue_formula_explanation = f"{orders} input orders × {currency_symbol}{atv:,.0f} AOV @ {margin_pct:.0f}% distribution margin"
+
+    elif is_agri_d2c_produce:
+        # Farm-to-Consumer D2C Produce: active household subscribers × monthly farm box
+        subscribers = max(customers_input if customers_input != 300 else 140, 20)
+        basket_fee = max(revenue_per_order_input if revenue_per_order_input > 500 else 2800.0, 1200.0)
+        monthly_gross_revenue = subscribers * basket_fee
+        cogs_rate = 0.35  # Farm procurement cost, eco packaging, apartment delivery logistics
+        direct_cogs = monthly_gross_revenue * cogs_rate
+        gross_profit = monthly_gross_revenue - direct_cogs
+        gross_contribution_per_unit = basket_fee * (1.0 - cogs_rate)
+        paying_units = subscribers
+        unit_label = "active monthly household farm box subscribers"
+        price_label = f"{currency_symbol}{basket_fee:,.0f} / household / month (4 weekly boxes)"
+        revenue_formula_explanation = f"{subscribers:,} households × {currency_symbol}{basket_fee:,.0f} monthly organic farm produce subscription"
+
+    elif is_agri_cold_chain:
+        # Cold Chain & Refrigerated Agri-Logistics: fulfilled refrigerated transport trips × freight brokerage take
+        trips = max(customers_input if customers_input != 300 else 45, 10)
+        freight_per_trip = max(revenue_per_order_input if revenue_per_order_input > 5000 else 24000.0, 10000.0)
+        take_rate_pct = 12.0  # 12% freight brokerage take-rate
+        gmv = trips * freight_per_trip
+        monthly_gross_revenue = round(gmv * (take_rate_pct / 100.0), 2)
+        cogs_rate = 0.16  # Telematics temperature logger tracking, transit insurance, fleet dispatch
+        direct_cogs = round(monthly_gross_revenue * cogs_rate, 2)
+        gross_profit = monthly_gross_revenue - direct_cogs
+        gross_contribution_per_unit = round(gross_profit / trips, 2)
+        paying_units = trips
+        unit_label = "fulfilled temperature-controlled freight trips"
+        price_label = f"{currency_symbol}{round(freight_per_trip * (take_rate_pct / 100.0)):,.0f} brokerage take / trip (12% on {currency_symbol}{freight_per_trip:,.0f})"
+        revenue_formula_explanation = f"{trips} reefer trips × {currency_symbol}{freight_per_trip:,.0f} freight @ {take_rate_pct:.0f}% brokerage take"
 
     elif is_consulting:
         # Professional Consulting: active advisory retainers / projects × fee
@@ -1173,6 +1321,13 @@ def build_forecast(idea: dict[str, Any]) -> dict[str, Any]:
     rent_idx = cost_indices.get("commercial_rent_index", 1.0)
     salary_idx = cost_indices.get("labor_cost_index", 1.0)
 
+    founder_monthly_costs = float(
+        idea.get("monthly_costs")
+        or idea.get("monthly_expenses")
+        or (idea.get("canonical_profile", {}).get("financial", {}).get("monthly_costs") if isinstance(idea.get("canonical_profile"), dict) else 0.0)
+        or 0.0
+    )
+
     monthly_expenses_data = calculate_monthly_expenses(
         city_rent_idx=rent_idx,
         city_salary_idx=salary_idx,
@@ -1181,6 +1336,7 @@ def build_forecast(idea: dict[str, Any]) -> dict[str, Any]:
         business_type=business_type,
         industry=industry,
         business_model=business_model,
+        founder_monthly_opex=founder_monthly_costs,
     )
     total_monthly_opex = monthly_expenses_data["total_monthly_expenses"]
 
@@ -1212,6 +1368,7 @@ def build_forecast(idea: dict[str, Any]) -> dict[str, Any]:
         total_initial_investment=total_initial_investment,
         currency_symbol=curr_sym,
         sub_industry=str(idea.get("sub_industry") or ""),
+        extra_assumptions=idea,
     )
 
     # 4. Multi-Horizon Scenario Forecasts (Reconciled with unit economics)

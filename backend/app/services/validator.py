@@ -1,4 +1,4 @@
-"""Explainable Feasibility and Multi-Dimensional Idea Scoring Engine for FounderForge AI 2.0.
+"""Explainable Feasibility and Multi-Dimensional Idea Scoring Engine for FounderForge AI.
 
 Provides transparent, explainable feasibility evaluation across 12 comprehensive dimensions:
 1. Problem Clarity & Urgency

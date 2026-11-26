@@ -1,4 +1,4 @@
-# FounderForge AI 2.0 — Production Dockerignore File
+# FounderForge AI — Production Dockerignore File
 # Prevents leaking local secrets, development artifacts, and large temporary files.
 
 # Version control and IDE files

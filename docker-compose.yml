@@ -1,5 +1,5 @@
 # =============================================================================
-# FounderForge AI 2.0 — Production Docker Compose Configuration
+# FounderForge AI — Production Docker Compose Configuration
 # =============================================================================
 # Services:
 #   - web: Nginx reverse proxy serving compiled React 18 SPA on port 80

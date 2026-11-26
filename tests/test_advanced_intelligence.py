@@ -1,4 +1,4 @@
-"""Tests for Advanced ML Models, Risk Engine, and Canonical Schema in FounderForge AI 2.0."""
+"""Tests for Advanced ML Models, Risk Engine, and Canonical Schema in FounderForge AI."""
 import pytest
 from app.utils.ml_loader import predict_business_models, predict_industry
 from app.services.risk_engine import risk_engine

@@ -1,4 +1,4 @@
-"""India Startup Ecosystem Connector (CREST IIT Madras & Startup India / DPIIT) for FounderForge AI 2.0.
+"""India Startup Ecosystem Connector (CREST IIT Madras & Startup India / DPIIT) for FounderForge AI.
 
 Provides empirical Indian startup market context:
 - State and regional startup density & DPIIT recognition indices

@@ -1,11 +1,11 @@
-# FounderForge AI 2.0 — Production Deployment & Operational Runbook
+# FounderForge AI — Production Deployment & Operational Runbook
 ## Phase 4.6: Production Deployment, Monitoring, Observability & Operational Readiness
 
 ---
 
 ## 1. Deployment Architecture
 
-FounderForge AI 2.0 employs a decoupled two-tier production architecture:
+FounderForge AI employs a decoupled two-tier production architecture:
 1. **Edge / Web Tier (Nginx Reverse Proxy)**:
    - Terminates public HTTP/HTTPS traffic.
    - Enforces security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy`).
@@ -190,7 +190,7 @@ Before taking traffic, verify that:
 
 ## 8. Health, Readiness & Liveness Probes
 
-FounderForge AI 2.0 provides four dedicated system probe endpoints:
+FounderForge AI provides four dedicated system probe endpoints:
 
 | Endpoint | Target Probe | HTTP Status Code | Behavior |
 | :--- | :--- | :---: | :--- |

@@ -1,4 +1,4 @@
-"""Connectors package for external and empirical datasets in FounderForge AI 2.0."""
+"""Connectors package for external and empirical datasets in FounderForge AI."""
 from app.services.connectors.base_connector import BaseDatasetConnector
 from app.services.connectors.world_bank_wdi import WorldBankWDIConnector
 from app.services.connectors.world_bank_enterprise import WorldBankEnterpriseSurveysConnector

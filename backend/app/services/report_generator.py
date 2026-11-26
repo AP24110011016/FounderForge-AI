@@ -1,4 +1,4 @@
-"""Comprehensive Master Report Generator for FounderForge AI 2.0.
+"""Comprehensive Master Report Generator for FounderForge AI.
 
 Orchestrates the 9-stage analysis pipeline:
 1. Idea Understanding & Concise Problem/Solution Extraction
@@ -728,7 +728,7 @@ def generate_report(idea: dict[str, Any]) -> dict[str, Any]:
         "disclaimer": "All models subject to independent empirical holdout evaluation without synthetic target leakage.",
     }
 
-    return {
+    full_report_data = {
         "idea": idea_normalized,
         "original_idea": original_founder_input,
         "canonical_profile": canonical_profile.model_dump(),
@@ -752,6 +752,9 @@ def generate_report(idea: dict[str, Any]) -> dict[str, Any]:
         "disclaimer": DISCLAIMER,
     }
 
+    from app.services.consistency_guard import validate_report_semantic_consistency
+    return validate_report_semantic_consistency(full_report_data, idea)
+
 
 def to_markdown(data: dict[str, Any]) -> str:
     """Generates an executive, investor-ready startup business plan report in Markdown."""
@@ -768,7 +771,7 @@ def to_markdown(data: dict[str, Any]) -> str:
     sym = fin.get("currency_symbol", "₹")
 
     out = [
-        f"# {idea['title']} — FounderForge AI 2.0 Business Intelligence Report",
+        f"# {idea['title']} — FounderForge AI Business Intelligence Report",
         "",
         f"**Date:** {data.get('generated_at', '')[:10]} | **Location:** {city_intel.get('city', idea.get('city', 'India'))} ({city_intel.get('tier', 'City')})",
         f"**Feasibility Score:** {v['overall_score']}/100 — **{v['verdict']}** | **Evidence Coverage:** {v.get('evidence_coverage_pct', 30)}%",

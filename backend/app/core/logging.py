@@ -1,4 +1,4 @@
-"""Centralized Logging and Observability Foundation for FounderForge AI 2.0.
+"""Centralized Logging and Observability Foundation for FounderForge AI.
 
 Provides:
 - Structured and standard formatting with timestamps and log levels

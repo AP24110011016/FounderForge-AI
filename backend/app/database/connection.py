@@ -1,4 +1,4 @@
-"""Centralized Database Connection and Session Management for FounderForge AI 2.0.
+"""Centralized Database Connection and Session Management for FounderForge AI.
 
 Provides:
 - Resilient SQLAlchemy engine configuration with pool_pre_ping
@@ -27,7 +27,7 @@ EXPECTED_MIGRATION_HEAD = "002_data_integrity"
 connect_args = {}
 if settings.DATABASE_URL.startswith("sqlite"):
     connect_args["check_same_thread"] = False
-    connect_args["timeout"] = getattr(settings, "DB_TIMEOUT_SECONDS", 10.0)
+    connect_args["timeout"] = getattr(settings, "DB_TIMEOUT_SECONDS", 30.0)
 
 # Create centralized SQLAlchemy engine
 engine = create_engine(
@@ -43,7 +43,7 @@ if settings.DATABASE_URL.startswith("sqlite"):
     def set_sqlite_pragmas(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON;")
-        cursor.execute("PRAGMA busy_timeout=5000;")
+        cursor.execute("PRAGMA busy_timeout=30000;")
         # Enable WAL mode for concurrent readers and writer
         try:
             cursor.execute("PRAGMA journal_mode=WAL;")

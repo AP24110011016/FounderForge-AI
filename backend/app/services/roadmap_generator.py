@@ -1,4 +1,4 @@
-"""Universal Startup Execution Roadmap Engine for FounderForge AI 2.0.
+"""Universal Startup Execution Roadmap Engine for FounderForge AI.
 
 Produces personalized 30/60/90/180-day execution plans dynamically tailored to:
 - Detected industry and business category across 25+ sectors
@@ -542,6 +542,178 @@ def _generate_agritech_tasks(city: str, curr_sym: str, currency: str) -> list[di
                     "Sustained operating profit with 80%+ repeat booking rate among smallholder farmers",
                     "Underestimating machine downtime during monsoon rainy weeks",
                     "Diversify machinery offerings to include post-harvest threshers and haulage trolleys during off-peak rainy months."
+                ),
+            ],
+        },
+    ]
+
+
+def _generate_agritech_produce_tasks(city: str, curr_sym: str, currency: str) -> list[dict[str, Any]]:
+    c0 = f"{curr_sym}0"
+    c_low = _get_cost_str(4000, currency, curr_sym)
+    c_mid = _get_cost_str(20000, currency, curr_sym)
+    c_mvp = _get_cost_str(45000, currency, curr_sym)
+
+    return [
+        {
+            "phase": "First 30 Days: Farmer FPO & Commercial Buyer Discovery",
+            "weeks": "Weeks 1–4",
+            "timeframe": "Day 1 – 30",
+            "goal": f"Survey 30 fresh produce farmers in {city} agrarian periphery, interview 15 commercial restaurant/retail buyers, and map seasonal crop harvest cycles.",
+            "detailed_tasks": [
+                _make_task(
+                    "Farm-Gate & Mandi Farmer Discovery Interviews",
+                    f"Visit village agricultural clusters and mandis around {city} to interview 30 vegetable/fruit farmers regarding produce price realization and APMC transit losses.",
+                    "Critical", "Day 1 – 10", c_low,
+                    "District agrarian village directory", "Founder / Agronomy Field Lead",
+                    "Documented farmer interview records analyzing price spreads, middleman commissions, and harvest volumes",
+                    "30 completed farmer interviews with at least 15 expressing willingness to list daily produce",
+                    "Interviewing commercial cash-crop farmers (cotton, tobacco) instead of high-velocity fresh vegetable growers",
+                    "Focus interviews on tomato, onion, chili, and leafy greens farmers who experience rapid perishability."
+                ),
+                _make_task(
+                    "Commercial Buyer Procurement & Willingness-to-Pay Interviews",
+                    f"Interview 15 restaurant owners, supermarket procurement managers, and food-processing buyers in {city} regarding daily vegetable sourcing and delivery SLAs.",
+                    "Critical", "Day 11 – 20", c0,
+                    "Farmer harvest observations", "Founder / Commercial Sales Lead",
+                    "Detailed buyer procurement criteria matrix covering daily order sizes, delivery timing (4–7 AM), and quality rejection norms",
+                    "10 commercial buyers confirming willingness to test a 30-day pilot for direct produce sourcing",
+                    "Pitching features instead of understanding buyer rejection thresholds for damaged produce",
+                    "Ask chefs and supermarket managers what percentage of mandi deliveries get discarded for poor grading."
+                ),
+                _make_task(
+                    "FPO Partnership & Quality Grading Protocol Setup",
+                    f"Establish informal partnerships with 2 Farmer Producer Organizations (FPOs) in {city} district to define Grade A/B produce sorting standards.",
+                    "High", "Day 21 – 25", c0,
+                    "Buyer quality criteria matrix", "Agronomy Partnership Lead",
+                    "Written FPO partnership terms and standardized visual grading guide for top 5 regional vegetable crops",
+                    "2 active FPOs agreeing to aggregate produce for morning dispatch",
+                    "Trying to enforce complex lab testing instead of simple visual crate sorting for early orders",
+                    "Use standardized plastic crates and photo grading on WhatsApp to agree on quality before dispatch."
+                ),
+                _make_task(
+                    "APMC Compliance & Food Safety Regulatory Audit",
+                    f"Review state APMC direct-marketing regulations, FSSAI registration requirements, and digital payment compliance in {city}.",
+                    "High", "Day 26 – 30", c_low,
+                    "Corporate legal guidelines", "Legal / Compliance Advisor",
+                    "Verified compliance documentation covering direct farm procurement permits and GST invoicing for agricultural commodities",
+                    "FSSAI food trading license application submitted and clear APMC direct-purchase clearance",
+                    "Assuming all agricultural produce is completely exempt from invoicing and transport documentation",
+                    "Ensure digital delivery receipts include transit e-way bills if consignment thresholds require them."
+                ),
+            ],
+        },
+        {
+            "phase": "Day 31–60: Assisted Sourcing Pilot & Logistics Dispatch",
+            "weeks": "Weeks 5–8",
+            "timeframe": "Day 31 – 60",
+            "goal": f"Execute 50 assisted wholesale produce procurement orders between 10 farmers and 5 commercial buyers in {city} with <3% spoilage.",
+            "detailed_tasks": [
+                _make_task(
+                    "Concierge WhatsApp Ordering & Price Matching Pilot",
+                    f"Run manual assisted daily procurement channel where commercial buyers in {city} post evening orders and farmers receive morning harvest pickups.",
+                    "Critical", "Day 31 – 42", c_low,
+                    "FPO and buyer pilot commitments", "Operations Coordinator",
+                    "50 completed wholesale produce deliveries with logged transaction value, farmer payouts, and buyer confirmations",
+                    "At least ₹5 Lakh in cumulative pilot GMV processed with positive buyer satisfaction feedback",
+                    "Building custom billing software before testing whether restaurants will order via chat messages",
+                    "Use a daily 6 PM WhatsApp broadcast showing tomorrow morning's fresh farm-gate availability and prices."
+                ),
+                _make_task(
+                    "Farm-to-Kitchen Morning Transport Routing",
+                    f"Partner with 3 local commercial tempo operators in {city} for geofenced farm-to-kitchen morning delivery between 4 AM and 7 AM.",
+                    "High", "Day 43 – 52", c_mid,
+                    "Concierge ordering volume", "Logistics Coordinator",
+                    "Dedicated morning delivery network with verified vehicle capacity, transit crates, and on-time arrival tracking",
+                    "95%+ on-time deliveries completed before restaurant kitchen prep shifts begin",
+                    "Using daytime delivery when traffic congestion delays produce and wilts green vegetables",
+                    "Deliver produce directly to the kitchen loading dock before 7 AM so chefs inspect before service."
+                ),
+                _make_task(
+                    "Digital Escrow & Rapid Farmer Settlement Testing",
+                    "Test 24-hour digital payment settlement to farmers upon electronic delivery confirmation by the commercial buyer.",
+                    "Critical", "Day 53 – 60", c_low,
+                    "Assisted delivery workflow", "Finance Lead / Founder",
+                    "Automated payment disbursement workflow ensuring zero cash leakage and <24h farmer payout cycle",
+                    "100% of pilot farmers paid within 24 hours of delivery acceptance, establishing strong local trust",
+                    "Offering loose 30-day credit to restaurants that traps marketplace working capital",
+                    "Enforce strict 7-day payment cycles for buyers and require security deposits for credit orders."
+                ),
+            ],
+        },
+        {
+            "phase": "Day 61–90: Marketplace PWA Launch & Buyer Liquidity Building",
+            "weeks": "Weeks 9–12",
+            "timeframe": "Day 61 – 90",
+            "goal": f"Deploy B2B digital ordering PWA, onboard 125 active transacting farmers and 25 commercial buyers in {city}, reaching ₹25 Lakh monthly GMV.",
+            "detailed_tasks": [
+                _make_task(
+                    "Deploy Farmer & Commercial Buyer Marketplace PWA",
+                    "Launch mobile-responsive web portal with live daily produce price benchmarks, crop availability listings, and automated digital purchase orders.",
+                    "Critical", "Day 61 – 72", c_mvp,
+                    "Assisted pilot feedback and workflow logs", "Lead Full-Stack Developer",
+                    "Production PWA deployed with role-based buyer and farmer interfaces, SMS alerts, and UPI/NEFT payment gateway",
+                    "150 registered users with 70%+ of weekly orders placed digitally through the web portal",
+                    "Designing complex desktop software that farmers cannot easily navigate on vernacular mobile screens",
+                    "Provide 1-click voice and WhatsApp login options with high-contrast crop photos."
+                ),
+                _make_task(
+                    "Commercial Buyer Weekly Procurement Subscriptions",
+                    f"Sign 25 restaurants, caterers, and supermarkets in {city} for recurring weekly standing orders of staple vegetables (potatoes, onions, tomatoes).",
+                    "High", "Day 73 – 82", c0,
+                    "PWA ordering platform live", "B2B Sales Lead",
+                    "25 signed recurring procurement contracts generating predictable baseline GMV and route density",
+                    "₹20 Lakh+ monthly recurring GMV locked in standing procurement orders",
+                    "Focusing solely on rare specialty herbs with erratic demand instead of high-volume kitchen staples",
+                    "Anchor commercial accounts with staple high-volume vegetables to secure consistent daily truck utilization."
+                ),
+                _make_task(
+                    "Calibrate Crop Demand Forecasting & Price Comparison Engine",
+                    f"Integrate historical mandi arrival data from regional APMCs in {city} to forecast weekly buyer demand and advise farmers on optimal harvest timing.",
+                    "High", "Day 83 – 90", c_low,
+                    "Aggregated ordering logs and mandi APMC records", "Data / AI Engineer",
+                    "Automated daily price comparison tool and crop availability forecast visible on buyer and farmer dashboards",
+                    "Price comparison transparency increases buyer platform order retention by 25%+",
+                    "Treating crop forecasts as absolute guarantees rather than statistical ranges",
+                    "Clearly display forecast confidence intervals and note that extreme weather may alter harvest dates."
+                ),
+            ],
+        },
+        {
+            "phase": "Day 91–180: Regional Aggregation, Commercial Contracts & Scaling",
+            "weeks": "Weeks 13–24",
+            "timeframe": "Day 91 – 180",
+            "goal": f"Scale to 500 registered farmers, 50 commercial buyers, achieve unit-level contribution profitability, and expand procurement to neighboring agricultural districts.",
+            "detailed_tasks": [
+                _make_task(
+                    "Institutional Supermarket & Food Processor Annual Contracts",
+                    f"Secure formal produce procurement agreements with 5 regional supermarket chains and food processing units in and around {city}.",
+                    "Critical", "Day 91 – 130", c_mid,
+                    "Proven fulfillment track record and quality ratings", "Founder / Enterprise Growth Head",
+                    "5 signed annual enterprise supply agreements with defined monthly volume commitments and 5% marketplace commission",
+                    "Total monthly marketplace GMV exceeding ₹50 Lakh with sustained buyer retention",
+                    "Accepting 60-day credit terms without factoring or digital buyer mandates that strain working capital",
+                    "Partner with trade finance and digital invoice discounting platforms to fund enterprise credit cycles."
+                ),
+                _make_task(
+                    "Farm-Gate Sorting & Aggregation Collection Center",
+                    f"Establish lightweight rural collection hub in agrarian belt near {city} for centralized produce inspection, digital weighing, and crate packing.",
+                    "High", "Day 131 – 155", c_mid,
+                    "Enterprise order volume requirements", "Operations & Supply Chain Lead",
+                    "Operational rural collection center reducing individual farm pickup stops from 25 to 3 consolidated truck loads",
+                    "Per-kg logistics fulfillment cost reduced by 30% through consolidated truck dispatch",
+                    "Building expensive concrete warehouse structures before volume justifies capital expenditure",
+                    "Lease an existing rural shed or FPO godown on a flexible monthly arrangement with weighing scales."
+                ),
+                _make_task(
+                    "Achieve Positive Unit Contribution & Sustained Operating Profit",
+                    "Optimize 5% marketplace commission and logistics coordination fees to fully cover all platform hosting, field staff, and operating expenses.",
+                    "Critical", "Day 156 – 180", c0,
+                    "Consolidated aggregation logistics", "Founder / Financial Lead",
+                    "Monthly platform revenue comfortably exceeding monthly operating expenses with 6+ months cash runway",
+                    "Sustained operating profitability with <2% produce transit loss and 85%+ repeat commercial buyer cohort",
+                    "Subsidizing transport freight out of commission to win volume, leading to negative unit contribution",
+                    "Pass freight costs transparently to buyers or bundle logistics fees into total landed price per kg."
                 ),
             ],
         },
@@ -2381,20 +2553,31 @@ def build_roadmap(idea: dict[str, Any], validation: dict[str, Any] = None) -> li
     curr_sym = "£" if currency == "GBP" else ("$" if currency == "USD" else "₹")
 
     full_text = f"{idea.get('title', '')} {sub_industry} {idea.get('problem', '')} {idea.get('solution', '')} {idea.get('description', '')} {industry}".lower()
+    sub_l = sub_industry.lower()
+    ind_l = industry.lower()
 
-    if any(w in full_text for w in ["ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery", "second-life energy storage", "bess", "battery repurposing"]) or (industry.lower() in ["ev & clean energy", "cleantech"] and "battery" in full_text):
+    # Priority 1: Precise Sub-Industry & Vertical Domain Matching
+    if "produce marketplace" in sub_l or "produce procurement" in sub_l or ("agri" in ind_l and any(w in sub_l for w in ["produce", "procurement", "fpo", "wholesale"])):
+        phases = _generate_agritech_produce_tasks(city, curr_sym, currency)
+    elif "equipment rental" in sub_l or "mechanization" in sub_l or ("agri" in ind_l and any(w in full_text for w in ["tractor rental", "harvester rental", "custom hiring", "machinery rental"])):
+        phases = _generate_agritech_tasks(city, curr_sym, currency)
+    elif any(w in full_text for w in [
+        "ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery",
+        "second-life energy storage", "bess", "battery repurposing", "battery swap", "battery swapping",
+        "swapping station", "battery-as-a-service", "baas", "swap kiosk"
+    ]) or (ind_l in ["ev & clean energy", "cleantech"] and any(w in full_text for w in ["battery", "swap", "charging"])):
         phases = _generate_ev_battery_reuse_tasks(city, curr_sym, currency)
-    elif any(w in full_text for w in ["meal subscription", "tiffin", "daily meal", "meal plan", "tiffin service", "subscription-based food", "office lunch subscription"]) or (industry.lower() in ["food & beverage", "foodtech"] and "subscription" in full_text):
+    elif any(w in full_text for w in ["meal subscription", "tiffin", "daily meal", "meal plan", "tiffin service", "subscription-based food", "office lunch subscription"]) or (ind_l in ["food & beverage", "foodtech"] and "subscription" in full_text):
         phases = _generate_meal_subscription_tasks(city, curr_sym, currency)
     elif any(w in full_text for w in ["recovery coordination", "post-discharge", "care coordination", "caregiver", "discharge monitoring", "remote patient monitoring"]):
         phases = _generate_care_coordination_tasks(city, curr_sym, currency)
     elif any(w in full_text for w in ["clinic", "doctor", "ehr", "emr", "appointment scheduling", "patient follow-up"]):
         phases = _generate_healthtech_clinic_tasks(city, curr_sym, currency)
-    elif any(w in full_text for w in ["startup validation", "stress-testing", "stress testing", "startup viability", "venture intelligence", "founderforge", "simulation saas", "business planning software"]) or (industry.lower() == "saas" and "startup" in full_text):
+    elif any(w in full_text for w in ["startup validation", "stress-testing", "stress testing", "startup viability", "venture intelligence", "founderforge", "simulation saas", "business planning software"]) or (ind_l == "saas" and "startup" in full_text):
         phases = _generate_b2b_saas_tasks(city, curr_sym, currency, target_customer)
-    elif industry.lower() == "saas" or "b2b saas" in str(idea.get("business_model", "")).lower():
+    elif ind_l == "saas" or "b2b saas" in str(idea.get("business_model", "")).lower():
         phases = _generate_b2b_saas_tasks(city, curr_sym, currency, target_customer)
-    elif any(w in full_text for w in ["grocery", "vegetable", "dark store", "quick commerce", "quick-commerce", "freshcart", "fmcg", "supermarket"]):
+    elif (any(w in full_text for w in ["dark store", "quick commerce", "quick-commerce", "freshcart", "10-minute grocery", "grocery delivery"]) or (ind_l in ["food & beverage", "retail", "e-commerce"] and any(w in full_text for w in ["grocery", "supermarket"]))) and not ("agri" in ind_l or "farmer" in full_text or "produce" in sub_l):
         phases = _generate_grocery_tasks(city, curr_sym, currency)
     elif any(w in full_text for w in ["stream", "svod", "ott", "entertainment", "video subscription", "podcast", "audio stream", "media platform"]):
         phases = _generate_streaming_media_tasks(city, curr_sym, currency)
@@ -2408,7 +2591,9 @@ def build_roadmap(idea: dict[str, Any], validation: dict[str, Any] = None) -> li
         phases = _generate_ad_supported_tasks(city, curr_sym, currency)
     elif any(w in full_text for w in ["patient", "medical", "health", "hospital"]):
         phases = _generate_healthtech_clinic_tasks(city, curr_sym, currency)
-    elif any(w in full_text for w in ["tractor", "farm", "farmer", "agri", "machinery", "crop", "harvest"]):
+    elif "agri" in ind_l or any(w in full_text for w in ["farmer", "fpo", "crop", "produce"]):
+        phases = _generate_agritech_produce_tasks(city, curr_sym, currency)
+    elif any(w in full_text for w in ["tractor", "farm", "farmer", "machinery", "harvest"]):
         phases = _generate_agritech_tasks(city, curr_sym, currency)
     elif any(w in full_text for w in ["hostel food", "mess delivery", "campus meal", "canteen meal", "midnight food"]):
         phases = _generate_foodtech_tasks(city, curr_sym, currency)

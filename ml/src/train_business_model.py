@@ -1,4 +1,4 @@
-"""Train the multi-label business model classifier for FounderForge AI 2.0.
+"""Train the multi-label business model classifier for FounderForge AI.
 
 Outputs multi-label classification across core venture operating models:
 - B2B SaaS / Subscription

@@ -1,4 +1,4 @@
-"""Database Backup and Recovery Utility for FounderForge AI 2.0.
+"""Database Backup and Recovery Utility for FounderForge AI.
 
 Provides:
 - Non-blocking online SQLite backups using Python's official sqlite3.Connection.backup API

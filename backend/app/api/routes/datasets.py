@@ -1,4 +1,4 @@
-"""Datasets API endpoint for FounderForge AI 2.0."""
+"""Datasets API endpoint for FounderForge AI."""
 from fastapi import APIRouter, HTTPException
 from app.services.dataset_registry import dataset_registry
 

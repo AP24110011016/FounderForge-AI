@@ -1,4 +1,4 @@
-# FounderForge AI 2.0 — Phase 4.1 Architecture & Production Foundation
+# FounderForge AI — Phase 4.1 Architecture & Production Foundation
 
 **Version:** `v4.1.0-foundation`  
 **Date:** November 2026  
@@ -8,7 +8,7 @@
 
 ## 1. Architecture Overview
 
-FounderForge AI 2.0 follows a strict four-layer architecture ensuring clear separation of concerns, testability, and enterprise maintainability:
+FounderForge AI follows a strict four-layer architecture ensuring clear separation of concerns, testability, and enterprise maintainability:
 
 ```mermaid
 flowchart TD
@@ -174,7 +174,7 @@ Frontend proxies all `/api/*` traffic automatically to `http://127.0.0.1:8000` v
 
 | Variable Name | Default Value | Allowed Values | Description |
 | :--- | :--- | :--- | :--- |
-| `APP_NAME` | `"FounderForge AI 2.0"` | String | Application platform title |
+| `APP_NAME` | `"FounderForge AI"` | String | Application platform title |
 | `APP_VERSION` | `"2.0.0"` | String | Semantic version |
 | `ENVIRONMENT` | `"development"` | `development`, `staging`, `production`, `test` | Runtime environment tier |
 | `DEBUG` | `true` (dev) / `false` (prod) | `true`, `false` | Verbose debug error responses |
@@ -244,9 +244,9 @@ Both top-level and `/api/*` prefixed routes are registered to support direct hea
   ```json
   {
     "status": "ok",
-    "app": "FounderForge AI 2.0",
+    "app": "FounderForge AI",
     "version": "2.0.0",
-    "platform": "FounderForge AI 2.0",
+    "platform": "FounderForge AI",
     "environment": "development"
   }
   ```
@@ -262,7 +262,7 @@ Both top-level and `/api/*` prefixed routes are registered to support direct hea
   ```json
   {
     "status": "ready",
-    "app": "FounderForge AI 2.0",
+    "app": "FounderForge AI",
     "version": "2.0.0",
     "environment": "development",
     "dependencies": {

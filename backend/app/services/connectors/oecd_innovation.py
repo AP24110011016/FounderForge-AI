@@ -1,4 +1,4 @@
-"""OECD Business Innovation Statistics Connector for FounderForge AI 2.0.
+"""OECD Business Innovation Statistics Connector for FounderForge AI.
 
 Provides empirical industry innovation, R&D intensity, and technology adoption indicators:
 - Sector R&D expenditure intensity (% of gross value added)

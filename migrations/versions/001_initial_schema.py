@@ -1,4 +1,4 @@
-"""Initial baseline schema for FounderForge AI 2.0.
+"""Initial baseline schema for FounderForge AI.
 
 Revision ID: 001_initial_schema
 Revises: None

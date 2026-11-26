@@ -1,4 +1,4 @@
-"""Cryptographic Security, Password Hashing, and JWT Management for FounderForge AI 2.0.
+"""Cryptographic Security, Password Hashing, and JWT Management for FounderForge AI.
 
 Provides:
 - PBKDF2-HMAC-SHA256 password hashing with 310,000 iterations (OWASP / NIST SP 800-132)

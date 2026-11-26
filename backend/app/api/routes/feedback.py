@@ -1,4 +1,4 @@
-"""FounderForge AI 2.0 — Pilot Validation & Founder Feedback API Route.
+"""FounderForge AI — Pilot Validation & Founder Feedback API Route.
 
 Phase 4.7 Component:
 - Multi-dimensional feedback collection for real-world pilot participants

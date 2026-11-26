@@ -1,4 +1,4 @@
-"""Comprehensive Regression and Accuracy Verification Test Suite for FounderForge AI 2.0.
+"""Comprehensive Regression and Accuracy Verification Test Suite for FounderForge AI.
 
 Verifies the 5 benchmark cases from the Accuracy & Intelligence Correction prompt:
 1. Clinic management SaaS (HealthTech, B2B SaaS, Clinic Owners, Subscriptions)

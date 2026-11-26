@@ -1,4 +1,4 @@
-"""Central Mathematical Formula Engine for FounderForge AI 2.0.
+"""Central Mathematical Formula Engine for FounderForge AI.
 
 Provides rigorous, transparent, auditable calculations for:
 - Single & Multi-Stream Revenue, MRR, ARR

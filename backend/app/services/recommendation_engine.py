@@ -1,4 +1,4 @@
-"""Explainable Recommendation Engine for FounderForge AI 2.0.
+"""Explainable Recommendation Engine for FounderForge AI.
 
 Derives prioritized, actionable, non-generic recommendations directly from:
 - Startup canonical profile (industry, sub-industry, business model, geography, stage)

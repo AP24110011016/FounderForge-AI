@@ -1,4 +1,4 @@
-"""World Bank Enterprise Surveys Connector for FounderForge AI 2.0.
+"""World Bank Enterprise Surveys Connector for FounderForge AI.
 
 Provides empirical business operational conditions and obstacles:
 - Access to finance constraints (% of firms constrained)

@@ -1,4 +1,4 @@
-"""Startup Outcomes, Failure & Performance Data Connector (Crunchbase Cohorts) for FounderForge AI 2.0.
+"""Startup Outcomes, Failure & Performance Data Connector (Crunchbase Cohorts) for FounderForge AI.
 
 Processes real startup cohorts (14,000+ companies from Yan Maksi, Manish KC, Siddartha Reddy datasets):
 - Empirical venture outcome distributions (Acquired / IPO / Closed / Ongoing)

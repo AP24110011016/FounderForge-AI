@@ -1,4 +1,4 @@
-"""Dynamic, Evidence-Grounded Universal Market Research Engine for FounderForge AI 2.0.
+"""Dynamic, Evidence-Grounded Universal Market Research Engine for FounderForge AI.
 
 Provides defensible, category-specific market sizing (TAM / SAM / SOM) across 25+ industries:
 - Calculates market size from relevant addressable economic units (clinics, merchants, farmers, plants, households).
@@ -33,9 +33,22 @@ def _calculate_defensible_tam_sam_som(
     is_legaltech_patent = any(w in ind_l for w in ["patent", "prior art", "prior-art", "legaltech", "patent search", "ip portfolio", "legal compliance software"])
     is_hydroponic_farming = any(w in ind_l for w in ["hydroponic", "hydroponics", "urban farming", "rooftop farm", "vertical farm", "microgreens", "aeroponics"])
     is_meal_subscription = any(w in ind_l for w in ["meal subscription", "tiffin", "daily meal", "meal plan", "tiffin service", "subscription-based food", "office lunch subscription"])
-    is_ev_battery = any(w in ind_l for w in ["ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery", "second-life energy storage", "bess", "battery repurposing"])
-    is_grocery = any(w in ind_l for w in ["grocery", "groceries", "supermarket", "dark store", "fresh produce", "vegetables", "quick commerce", "quick-commerce", "freshcart"]) and not is_meal_subscription and not is_hydroponic_farming
-    is_agri_produce_marketplace = any(w in ind_l for w in ["produce marketplace", "produce procurement", "farm produce", "fresh produce marketplace", "crop marketplace"]) and not is_grocery and not is_meal_subscription
+    is_ev_battery = any(w in ind_l for w in [
+        "ev battery", "battery reuse", "battery resale", "revolt exchange", "second-life battery",
+        "second-life energy storage", "bess", "battery repurposing", "battery swap", "battery swapping",
+        "swapping station", "battery-as-a-service", "baas", "battery kiosk", "swap kiosk", "swap station"
+    ])
+    is_agri_produce_marketplace = (
+        any(w in ind_l for w in ["produce marketplace", "produce procurement", "farm produce", "fresh produce marketplace", "crop marketplace", "agricultural produce"])
+        or ("agri" in ind_l and any(w in ind_l for w in ["produce", "procurement", "vegetable", "crop", "fpo"]))
+    ) and not is_meal_subscription
+    is_grocery = (
+        any(w in ind_l for w in ["grocery", "groceries", "supermarket", "dark store", "quick commerce", "quick-commerce", "freshcart"])
+        and not is_meal_subscription
+        and not is_hydroponic_farming
+        and not is_agri_produce_marketplace
+        and "agri" not in ind_l
+    )
     is_construction_equipment = any(w in ind_l for w in ["construction machinery", "heavy machinery", "excavator", "heavy equipment", "equipment rental marketplace", "contractor equipment", "machinery rental"]) and "agri" not in ind_l and "farm" not in ind_l
     is_fintech_expense = any(w in ind_l for w in ["expense management", "expense tracking", "spend management", "freelancer expenses", "cash-flow analytics", "expense saas"])
 

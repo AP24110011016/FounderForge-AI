@@ -1,4 +1,4 @@
-"""City Intelligence Engine for FounderForge AI 2.0.
+"""City Intelligence Engine for FounderForge AI.
 
 Provides structured, documented city economic classification, demographic indicators,
 cost indices (commercial rent, labor, logistics), and location suitability scoring

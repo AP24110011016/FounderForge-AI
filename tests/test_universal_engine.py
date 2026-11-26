@@ -1,4 +1,4 @@
-"""Universal System-Wide Test Suite for FounderForge AI 2.0.
+"""Universal System-Wide Test Suite for FounderForge AI.
 
 Fulfills Part 17 & Part 20 Requirements:
 - 15 Distinct Business Categories (FoodTech, HealthTech, AgriTech, EdTech, FinTech, SaaS,

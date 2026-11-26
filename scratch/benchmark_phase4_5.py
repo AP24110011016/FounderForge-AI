@@ -116,7 +116,7 @@ def run_benchmark():
     results = {}
 
     print("=================================================================")
-    print("FOUNDERFORGE AI 2.0 — PHASE 4.5 PERFORMANCE BENCHMARK HARNESS")
+    print("FOUNDERFORGE AI — PHASE 4.5 PERFORMANCE BENCHMARK HARNESS")
     print("=================================================================")
 
     # 1. API Probes

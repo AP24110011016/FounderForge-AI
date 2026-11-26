@@ -1,8 +1,8 @@
-# FounderForge AI 2.0
+# FounderForge AI
 
 > **AI-Powered City-Based Startup Idea Validation, Business Intelligence, and Profitability Prediction Platform.**
 
-FounderForge AI 2.0 upgrades early-stage startup ideation into an actionable business intelligence machine. Every score explains **why** it was given, transparently separates **empirical evidence** from **operating assumptions**, benchmarks against **real Crunchbase historical startups**, and delivers a day-one **execution roadmap** tailored to your chosen city.
+FounderForge AI upgrades early-stage startup ideation into an actionable business intelligence machine. Every score explains **why** it was given, transparently separates **empirical evidence** from **operating assumptions**, benchmarks against **real Crunchbase historical startups**, and delivers a day-one **execution roadmap** tailored to your chosen city.
 
 ---
 
@@ -72,7 +72,7 @@ When a founder clicks **"Analyze My Startup"**, the system runs:
 
 ## Data Backing & Kaggle Datasets
 
-FounderForge AI 2.0 models are trained on real startup datasets:
+FounderForge AI models are trained on real startup datasets:
 1. **Big Startup Success/Fail Dataset (Yan Maksi)** — Historical Crunchbase startup records and financing rounds.
 2. **Startup Success Prediction (Manish KC)** — Feature set predicting funding, operating milestones, and outcomes.
 3. **Startup Analysis Dataset (Siddartha Reddy)** — Comprehensive category and funding status benchmarks.

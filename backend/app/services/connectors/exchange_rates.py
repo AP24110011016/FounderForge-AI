@@ -1,4 +1,4 @@
-"""Live Currency Exchange Rates Connector for FounderForge AI 2.0.
+"""Live Currency Exchange Rates Connector for FounderForge AI.
 
 Provides verified, real-time foreign exchange benchmarks (USD, INR, GBP, EUR):
 - Live conversion rates from ExchangeRate-API open currency feed (https://www.exchangerate-api.com)

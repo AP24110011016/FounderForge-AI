@@ -1,4 +1,4 @@
-"""FounderForge AI 2.0 — Phase 4.6 Production Deployment & Observability Test Suite.
+"""FounderForge AI — Phase 4.6 Production Deployment & Observability Test Suite.
 
 Verifies:
 - Prometheus metrics exposition (/metrics, /api/metrics) and path normalization
@@ -279,7 +279,7 @@ def test_deployment_configuration_files_exist():
     assert dashboard_path.exists()
     with open(dashboard_path, "r", encoding="utf-8") as f:
         dashboard = json.load(f)
-        assert dashboard["title"] == "FounderForge AI 2.0 — Production Observability"
+        assert dashboard["title"] == "FounderForge AI — Production Observability"
         assert len(dashboard["panels"]) >= 6
 
     # Operational Runbook

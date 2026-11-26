@@ -1,4 +1,4 @@
-"""Evidence-Grounded SWOT Analysis and Risk Assessment Engine for FounderForge AI 2.0.
+"""Evidence-Grounded SWOT Analysis and Risk Assessment Engine for FounderForge AI.
 
 Provides rigorous, transparent SWOT insights:
 - Explicitly separates Evidence-Backed Findings from Strategic Hypotheses.

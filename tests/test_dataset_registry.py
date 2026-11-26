@@ -1,4 +1,4 @@
-"""Tests for Central Dataset Registry and 7 External Data Connectors in FounderForge AI 2.0."""
+"""Tests for Central Dataset Registry and 7 External Data Connectors in FounderForge AI."""
 import pytest
 from app.services.dataset_registry import dataset_registry, DATASET_REGISTRY_CATALOG
 from app.services.connectors import (

@@ -1,4 +1,4 @@
-"""Universal Business Understanding Engine for FounderForge AI 2.0.
+"""Universal Business Understanding Engine for FounderForge AI.
 
 Provides rigorous, dynamic multi-facet startup classification across 25+ industries:
 - Primary Industry, Sub-Industry, and Business Category
@@ -55,13 +55,29 @@ CATEGORY_COMPATIBILITY_MAP = {
     "Mobility": ["logistics_delivery"],
     "EV & Clean Energy": ["cleantech_ev_battery_marketplace", "cleantech_solar", "hardware_iot"],
     "Logistics": ["logistics_delivery", "foodtech_grocery"],
-    "AgriTech": ["agritech_equipment", "agritech_produce_marketplace", "agritech_hydroponic_farming"],
+    "AgriTech": [
+        "agritech_produce_marketplace",
+        "agritech_equipment",
+        "agritech_machinery_sales",
+        "agritech_crop_forecasting_saas",
+        "agritech_precision_farming",
+        "agritech_farm_management_saas",
+        "agritech_input_marketplace",
+        "agritech_d2c_produce",
+        "agritech_logistics_coldchain",
+        "agritech_hydroponic_farming",
+    ],
     "Social": ["ad_supported_apps"],
     "Entertainment": ["media_streaming", "ad_supported_apps"],
     "Travel": ["traveltech_tours", "restaurant_marketplace"],
     "PropTech": ["realestate_proptech"],
     "Manufacturing": ["manufacturing_industrial", "hardware_iot"],
-    "Marketplace": ["cleantech_ev_battery_marketplace", "traveltech_tours", "restaurant_marketplace", "agritech_equipment", "ecommerce_d2c", "construction_equipment_rental", "agritech_produce_marketplace"],
+    "Marketplace": [
+        "cleantech_ev_battery_marketplace", "traveltech_tours", "restaurant_marketplace",
+        "agritech_equipment", "ecommerce_d2c", "construction_equipment_rental",
+        "agritech_produce_marketplace", "agritech_machinery_sales", "agritech_input_marketplace",
+        "agritech_d2c_produce", "agritech_logistics_coldchain"
+    ],
     "Cybersecurity": ["cybersecurity_compliance"],
     "Sustainability": ["cleantech_ev_battery_marketplace", "cleantech_solar", "ecommerce_d2c", "agritech_hydroponic_farming"],
     "Construction": ["construction_equipment_rental", "construction_workflow"],
@@ -71,17 +87,33 @@ CATEGORY_COMPATIBILITY_MAP = {
     "Healthcare & HealthTech": ["healthtech_care_coordination", "healthtech_clinic_saas", "healthtech_general", "biotech_diagnostics"],
     "Education & EdTech": ["edtech_coding"],
     "E-commerce & Retail": ["ecommerce_d2c", "foodtech_grocery", "retailtech_inventory"],
-    "SaaS & Software": ["saas_startup_intelligence", "cybersecurity_compliance", "retailtech_inventory", "realestate_proptech", "drone_industrial_inspection", "legaltech_patent_ai", "fintech_expense_saas"],
-    "AI & Machine Learning": ["saas_startup_intelligence", "cybersecurity_compliance", "legaltech_patent_ai", "drone_industrial_inspection"],
+    "SaaS & Software": ["saas_startup_intelligence", "cybersecurity_compliance", "retailtech_inventory", "realestate_proptech", "drone_industrial_inspection", "legaltech_patent_ai", "fintech_expense_saas", "agritech_crop_forecasting_saas", "agritech_farm_management_saas"],
+    "AI & Machine Learning": ["saas_startup_intelligence", "cybersecurity_compliance", "legaltech_patent_ai", "drone_industrial_inspection", "agritech_crop_forecasting_saas"],
     "Mobility & Transportation": ["logistics_delivery"],
-    "Logistics & Supply Chain": ["logistics_delivery", "foodtech_grocery"],
-    "Agriculture & AgriTech": ["agritech_equipment", "agritech_produce_marketplace", "agritech_hydroponic_farming"],
+    "Logistics & Supply Chain": ["logistics_delivery", "foodtech_grocery", "agritech_logistics_coldchain"],
+    "Agriculture & AgriTech": [
+        "agritech_produce_marketplace",
+        "agritech_equipment",
+        "agritech_machinery_sales",
+        "agritech_crop_forecasting_saas",
+        "agritech_precision_farming",
+        "agritech_farm_management_saas",
+        "agritech_input_marketplace",
+        "agritech_d2c_produce",
+        "agritech_logistics_coldchain",
+        "agritech_hydroponic_farming",
+    ],
     "Social Networking & Community": ["ad_supported_apps"],
     "Entertainment & Media": ["media_streaming", "ad_supported_apps"],
     "Travel & Tourism": ["traveltech_tours", "restaurant_marketplace"],
     "Real Estate & PropTech": ["realestate_proptech"],
-    "Manufacturing & Hardware": ["manufacturing_industrial", "hardware_iot"],
-    "Marketplace & Platform": ["cleantech_ev_battery_marketplace", "traveltech_tours", "restaurant_marketplace", "agritech_equipment", "ecommerce_d2c", "construction_equipment_rental", "agritech_produce_marketplace"],
+    "Manufacturing & Hardware": ["manufacturing_industrial", "hardware_iot", "agritech_precision_farming"],
+    "Marketplace & Platform": [
+        "cleantech_ev_battery_marketplace", "traveltech_tours", "restaurant_marketplace",
+        "agritech_equipment", "ecommerce_d2c", "construction_equipment_rental",
+        "agritech_produce_marketplace", "agritech_machinery_sales", "agritech_input_marketplace",
+        "agritech_d2c_produce", "agritech_logistics_coldchain"
+    ],
     "Sustainability & Recycling": ["cleantech_ev_battery_marketplace", "cleantech_solar", "ecommerce_d2c", "agritech_hydroponic_farming"],
     "Other / General Business": ["professional_services_home", "consulting_services"],
 }
@@ -123,7 +155,9 @@ CATEGORY_TAXONOMY: dict[str, dict[str, Any]] = {
             "electric vehicle battery", "energy storage", "repurposed batteries", "battery second life",
             "ev batteries", "battery exchange", "second-life ev", "battery grading", "soh testing",
             "battery pack marketplace", "lithium-ion reuse", "stationary storage", "battery refurbish",
-            "ev battery reuse marketplace", "battery reuse marketplace", "ev battery reuse"
+            "ev battery reuse marketplace", "battery reuse marketplace", "ev battery reuse",
+            "battery swap", "battery swapping", "swapping station", "battery-as-a-service", "baas",
+            "battery kiosks", "battery kiosk", "swap kiosk", "swap station", "ev battery swap"
         ],
         "industry": "EV & Clean Energy",
         "sub_industry": "EV Battery Reuse & Second-Life Energy Storage Marketplace",
@@ -340,16 +374,19 @@ CATEGORY_TAXONOMY: dict[str, dict[str, Any]] = {
     },
     "agritech_equipment": {
         "keywords": [
-            "tractor", "tractors", "harvester", "harvesters", "farm", "farmer", "farmers", "farming",
-            "agritech", "crop", "crops", "machinery", "equipment", "kisan", "machinery rental", "equipment rental",
-            "farm mechanization", "rotavator", "custom hiring", "agriculture", "agricultural", "agrirent"
+            "machinery rental", "equipment rental", "farm mechanization", "rotavator rental",
+            "custom hiring", "custom hiring center", "agrirent", "kisanrent", "tillage equipment rental", "combine harvester rental",
+            "machinery sharing", "implement rental", "agricultural equipment rental", "tractor rental",
+            "tractor hiring", "farm machinery rental", "harvester rental", "pay-per-use tractor", "hire tractor", "rent tractor",
+            "renting tractors", "renting farm machinery", "renting equipment", "rent tractors", "rent farm equipment",
+            "farming equipment", "farming equipment rental", "farm equipment rental", "tractor and farming equipment"
         ],
         "industry": "AgriTech",
         "sub_industry": "Farm Equipment Rental & Mechanization",
         "business_category": "AgriTech — Farm Machinery Sharing & Custom Hiring Center",
         "business_model": "B2B / P2P Agricultural Marketplace (Custom Hiring Platform)",
         "product_type": "Rural Mobile Marketplace & Agent-Assisted Booking PWA",
-        "target_customer": "Farmers & Agricultural Equipment Owners",
+        "target_customer": "Smallholder Farmers & Agricultural Equipment Owners",
         "economic_buyer": "Small & Marginal Farmers needing on-demand machinery",
         "end_user": "Farmers, Tractor Operators & Village Agri-Entrepreneurs (VLEs)",
         "customer_segment": "Marginal Farmers cultivating 1–5 acres without heavy machinery ownership",
@@ -364,6 +401,36 @@ CATEGORY_TAXONOMY: dict[str, dict[str, Any]] = {
         "regulatory_considerations": "Motor Vehicles Act (commercial use of agricultural tractors), State Agri-Subsidies, FPO guidelines",
         "geographic_dependency": "Rural / District-Specific (Deep agrarian district density; demand peaks during Kharif/Rabi sowing)",
         "competitive_landscape": "Low-to-Moderate (Dominated by informal village middlemen; tech players like EM3/KisanKraft limited regionally)",
+    },
+    "agritech_machinery_sales": {
+        "keywords": [
+            "agricultural machinery sales", "tractor dealership", "farm machinery sales", "buy tractor", "buy harvester",
+            "farm equipment dealership", "agricultural implement sales", "farm equipment distributor", "tractor sales marketplace",
+            "used farm machinery sales", "buy new and used tractors", "tractor sales", "machinery sales", "equipment sales", "used tractors",
+            "selling tractors", "selling agricultural machinery", "selling farm machinery",
+            "dealership showroom", "tractor showroom", "machinery showroom", "certified tractors", "disc harrows", "heavy farm machinery",
+            "dealership", "selling new and certified", "selling new tractors", "authorized multi-brand", "multi-brand showroom", "selling brand new"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Agricultural Machinery Sales & Dealership",
+        "business_category": "AgriTech — Farm Machinery Sales & Dealership Marketplace",
+        "business_model": "Dealership & Direct Sales Marketplace",
+        "product_type": "Equipment Sales Platform & Commercial Dealer Network",
+        "target_customer": "Commercial Farmers, Agri-Contractors & Farm Machinery Dealers",
+        "economic_buyer": "Medium-to-Large Landholders & Agricultural Contractors",
+        "end_user": "Farm Operators & Machinery Dealership Managers",
+        "customer_segment": "Commercial farming enterprises purchasing tractors, implements, and heavy machinery",
+        "revenue_model": "Dealership Sales Margin (6–12% per equipment unit sale)",
+        "distribution_model": "Authorized Equipment Dealer Showrooms, Agronomy Expos & Regional Farm Equipment Hubs",
+        "pricing_mechanism": "per_unit_sale",
+        "default_monthly_price": 25000.0,
+        "market_segment": "Agricultural Machinery Commercial Dealership & Distribution",
+        "market_maturity": "Mature (Major OEMs like Mahindra, TAFE, John Deere; expanding digital listing marketplaces)",
+        "operational_complexity": "Medium-High (PDI inspection, inventory carrying cost, commercial asset financing partnerships)",
+        "technology_requirements": "Dealer Inventory Management Portal, Financing Lead Workflow & Escrow Vehicle Inspection",
+        "regulatory_considerations": "Commercial Motor Vehicle Registration, Tractor Subsidies (DBT portal), GST on Agricultural Implements",
+        "geographic_dependency": "Regional Commercial Hubs & Agricultural District Showrooms",
+        "competitive_landscape": "Moderate-High (Authorized OEM tractor dealerships, regional pre-owned machinery brokers)",
     },
     "media_streaming": {
         "keywords": [
@@ -530,7 +597,7 @@ CATEGORY_TAXONOMY: dict[str, dict[str, Any]] = {
     "cleantech_solar": {
         "keywords": [
             "solar", "rooftop solar", "cleantech", "renewable energy", "net metering",
-            "photovoltaic", "solar panel", "solar panels", "clean energy", "green energy", "solar maintenance", "solar installation", "ev charging", "carbon reduction"
+            "photovoltaic", "solar panel", "solar panels", "clean energy", "green energy", "solar maintenance", "solar installation", "carbon reduction"
         ],
         "industry": "CleanTech",
         "sub_industry": "Rooftop Solar & Distributed Clean Energy",
@@ -847,20 +914,207 @@ CATEGORY_TAXONOMY.update({
     },
     "agritech_produce_marketplace": {
         "keywords": [
-            "agricultural produce marketplace", "produce marketplace", "farm produce", "farmer to buyer",
-            "commercial produce buyers", "buyers of produce", "fresh produce marketplace", "farmers with restaurants",
-            "produce procurement", "farm-to-business produce", "agricultural produce", "farmers", "produce buyers", "crop marketplace",
-            "agricultural produce procurement marketplace", "produce procurement marketplace", "procurement marketplace"
+            "agricultural produce marketplace", "produce marketplace", "produce procurement", "farm produce marketplace",
+            "wholesale produce", "crop marketplace", "farmer to buyer", "farmer-to-buyer", "farmer marketplace", "farmers marketplace",
+            "farmers directly with restaurants", "selling vegetables to restaurants", "vegetables to restaurants", "fresh produce to restaurants",
+            "produce price comparisons", "produce price comparison", "produce availability",
+            "farm-to-business produce", "agricultural produce", "mandi procurement", "crop trade", "farm-to-retail", "fpo marketplace",
+            "agricultural marketplace", "bulk produce buyers", "produce sourcing", "mandi marketplace", "direct farmer connection",
+            "produce buyers", "farmers with supermarkets", "food-processing companies", "reliable buyers for produce",
+            "b2b produce", "wholesale mandi trading", "crop trading platform", "connect farmers with buyers", "connecting farmers to buyers",
+            "connecting farmers directly", "connecting farmers", "farmers directly", "marketplace connecting farmers",
+            "produce quality", "quality grading", "demand aggregation", "transparent pricing", "commercial buyers",
+            "post-harvest losses", "post-harvest", "mandi intermediaries", "mandi middlemen", "produce trading"
         ],
-        "industry": "AgriTech", "sub_industry": "Agricultural Produce Marketplace & Procurement",
-        "business_category": "AgriTech — Farm-to-Business Produce Marketplace", "business_model": "B2B Agricultural Marketplace (Transaction Commission)",
-        "product_type": "Farm Produce Sourcing and Procurement Marketplace", "target_customer": "Farmers, Restaurants, Retailers and Commercial Produce Buyers",
-        "economic_buyer": "Restaurant Procurement Manager, Retail Buyer or Food Distributor", "end_user": "Farmers and Produce Procurement Teams",
-        "customer_segment": "Commercial buyers seeking reliable direct farm sourcing", "revenue_model": "Transaction Commission, Logistics Coordination Fee and Premium Buyer Plans",
-        "distribution_model": "Farmer producer organizations, wholesale-market outreach and buyer procurement partnerships", "pricing_mechanism": "per_transaction_commission",
-        "default_monthly_price": 1800.0, "market_segment": "Farm Produce Procurement and Agricultural Marketplaces", "market_maturity": "Fragmented and growing",
-        "operational_complexity": "High", "technology_requirements": "Supplier onboarding, quality workflows, order matching and logistics coordination",
-        "regulatory_considerations": "Agricultural market, food-safety, invoicing and transport requirements", "geographic_dependency": "Regional supply and demand clusters", "competitive_landscape": "Moderate",
+        "industry": "AgriTech",
+        "sub_industry": "Agricultural Produce Marketplace & Procurement",
+        "business_category": "AgriTech — B2B Agricultural Produce Marketplace & Procurement Platform",
+        "business_model": "B2B Agricultural Marketplace (Transaction Commission)",
+        "product_type": "B2B Agricultural Produce Trading & Procurement Platform",
+        "target_customer": "Farmers, Restaurants, Retailers and Commercial Produce Buyers",
+        "economic_buyer": "Commercial Procurement Head / Restaurant Purchasing Manager / Supermarket Sourcing Director",
+        "end_user": "Farmers, Produce Procurement Teams & Mandi Aggregators",
+        "customer_segment": "Commercial buyers seeking reliable direct farm produce sourcing and farmers seeking fair produce prices",
+        "revenue_model": "Marketplace Commission (3–8% take-rate on produce GMV)",
+        "distribution_model": "Farmer Producer Organizations (FPOs), Regional APMC Mandi Outreach, B2B Commercial Food Partnerships",
+        "pricing_mechanism": "per_transaction_commission",
+        "default_monthly_price": 1000.0,
+        "market_segment": "Farm Produce Procurement & Wholesale Agricultural Marketplaces",
+        "market_maturity": "High Growth (Consolidation of agricultural supply chains, digital mandi linkages)",
+        "operational_complexity": "High (Two-sided marketplace liquidity, cold chain coordination, quality grading verification)",
+        "technology_requirements": "B2B Ordering PWA, Live Produce Price Comparisons, Digital Invoicing & Escrow Settlements",
+        "regulatory_considerations": "APMC Act compliance, FSSAI Food Safety Standards, GST e-Invoicing for agri-commodities",
+        "geographic_dependency": "Regional supply and demand clusters (connecting agrarian hinterlands with urban commercial buyers)",
+        "competitive_landscape": "Moderate-High (National players like Ninjacart, WayCool, DeHaat, Bijak, plus traditional mandi arhtiyas)",
+    },
+    "agritech_crop_forecasting_saas": {
+        "keywords": [
+            "crop demand forecasting saas", "crop forecasting saas", "crop yield prediction software", "agronomy saas",
+            "agricultural demand forecasting software", "crop analytics platform", "crop planning software", "agritech analytics saas",
+            "harvest forecasting software", "yield prediction saas", "predictive agronomy software",
+            "predicting crop demand", "crop demand prediction", "crop demand forecasting", "crop yield prediction", "predicting crop yields",
+            "crop forecasting", "crop forecast", "predictive yield", "yield forecasting", "yield forecast",
+            "satellite earth observation", "satellite observation", "weather ai", "harvest forecasting", "crop analytics"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Crop Demand Forecasting & Agronomy SaaS",
+        "business_category": "AgriTech — Crop Intelligence & Yield Forecasting SaaS",
+        "business_model": "B2B SaaS (Software-as-a-Service)",
+        "product_type": "Cloud-Based Crop Analytics & Predictive Demand Dashboard",
+        "target_customer": "Agribusinesses, Food Processors, Commodity Traders & Large Farm Estates",
+        "economic_buyer": "VP Procurement, Agronomy Director, or Chief Risk Officer",
+        "end_user": "Agribusiness Procurement Teams, Field Agronomists & Supply Chain Managers",
+        "customer_segment": "Food processors and agribusinesses requiring predictive crop yield and harvest timing insights",
+        "revenue_model": "Tiered Monthly / Annual SaaS Subscription (₹5,000–₹25,000/mo per enterprise seat)",
+        "distribution_model": "Direct Enterprise B2B Sales, Agronomy Industry Conferences & Agribusiness Pilot Demos",
+        "pricing_mechanism": "per_seat_or_tier_subscription",
+        "default_monthly_price": 8000.0,
+        "market_segment": "Agricultural Remote Sensing & Predictive Agronomy SaaS",
+        "market_maturity": "Emerging-High Growth (Adoption of satellite NDVI and machine learning in food supply chains)",
+        "operational_complexity": "Medium (Model calibration against micro-climate variations, satellite imagery pipelines)",
+        "technology_requirements": "Geospatial Cloud Pipeline, Historical Mandi Arrival API, Weather & Soil Telemetry Models",
+        "regulatory_considerations": "Data Privacy, Remote Sensing Satellite Imagery Regulations, Indian Geospatial Guidelines",
+        "geographic_dependency": "Scalable State/National Coverage with localized weather calibrations",
+        "competitive_landscape": "Moderate (Players like Cropin, Fasal, SatSure, plus enterprise agribusiness internal teams)",
+    },
+    "agritech_precision_farming": {
+        "keywords": [
+            "precision agriculture", "precision farming", "farm iot", "soil sensors", "soil moisture data", "smart irrigation iot",
+            "agricultural drone sensing", "smart farming iot", "satellite crop monitoring", "precision ag tech", "variable rate application", "soil telemetry",
+            "soil moisture sensors", "precision agriculture telemetry", "automated drip irrigation", "drip irrigation control", "soil moisture", "smart farming"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Precision Agriculture & Farm IoT",
+        "business_category": "AgriTech — Precision IoT & Smart Farming Infrastructure",
+        "business_model": "Hardware-Enabled SaaS (Connected IoT)",
+        "product_type": "IoT Sensor Nodes & Real-Time Agronomic Telemetry App",
+        "target_customer": "Progressive Farmers, Orchard Owners & Commercial Farm Managers",
+        "economic_buyer": "Farm Owner / Commercial Agricultural Estate Director",
+        "end_user": "Farm Supervisors & Irrigation Technicians",
+        "customer_segment": "Commercial farms investing in IoT sensors to optimize water, fertilizer, and crop health",
+        "revenue_model": "Sensor Hardware Package + Annual Telemetry SaaS Subscription",
+        "distribution_model": "Agronomy Dealerships, Precision Farming Field Demos & Farmer Producer Cooperatives",
+        "pricing_mechanism": "hardware_plus_subscription",
+        "default_monthly_price": 3500.0,
+        "market_segment": "Precision Agricultural Hardware & Field Telemetry IoT",
+        "market_maturity": "Emerging (Growing adoption in horticulture, sugarcane, and high-value cash crops)",
+        "operational_complexity": "High (Field hardware durability, solar battery maintenance, wireless mesh connectivity)",
+        "technology_requirements": "LoRaWAN / NB-IoT Field Gateways, Soil NPK Sensor Probes, Automated Valve Controllers",
+        "regulatory_considerations": "WPC Equipment Type Approval for RF modules, BIS Standards for Electronic Field Devices",
+        "geographic_dependency": "Agrarian District Clusters with high-value horticultural or commercial cash crops",
+        "competitive_landscape": "Emerging (Fasal, Senseit, Cultyvate, along with global precision ag equipment brands)",
+    },
+    "agritech_farm_management_saas": {
+        "keywords": [
+            "farm management software", "farm erp", "crop management software", "farm record keeping",
+            "agricultural ledger", "farm accounting software", "farm management saas", "orchard management software", "farm labor tracking", "farm operational planning"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Farm Management Software & ERP",
+        "business_category": "AgriTech — Farm Operations Management & Accounting ERP",
+        "business_model": "B2B SaaS",
+        "product_type": "Multi-Crop Farm Operations Management Software",
+        "target_customer": "Farm Managers, Agricultural Cooperatives & Commercial Growers",
+        "economic_buyer": "Farm Owner, Cooperative President or Operations General Manager",
+        "end_user": "Farm Accountants, Field Supervisors & Operations Staff",
+        "customer_segment": "Commercial farming operations requiring centralized cost, labor, inventory, and compliance tracking",
+        "revenue_model": "Monthly / Per-Acre Farm SaaS Subscription",
+        "distribution_model": "Self-Service Web Onboarding, Agronomy Extension Services & Rural Banking Partnerships",
+        "pricing_mechanism": "per_acre_or_tier_subscription",
+        "default_monthly_price": 2000.0,
+        "market_segment": "Agricultural Operations Management Software & Farm ERP",
+        "market_maturity": "Growing (Shift from manual ledger notebooks to cloud operational records)",
+        "operational_complexity": "Medium (Multi-lingual offline mobile UI, local currency & unit conversions)",
+        "technology_requirements": "Cloud ERP Architecture, Offline Field Sync, Vernacular Voice/Text Intake",
+        "regulatory_considerations": "Agricultural compliance reporting, FPO audit requirements, local tax documentation",
+        "geographic_dependency": "National / Regional with local crop calendar customizations",
+        "competitive_landscape": "Moderate (Regional farm software providers, Agrivi, Granular, plus custom spreadsheet workarounds)",
+    },
+    "agritech_input_marketplace": {
+        "keywords": [
+            "agri input marketplace", "seeds and fertilizers", "pesticides marketplace", "farm inputs ecommerce",
+            "agricultural input marketplace", "wholesale seed sourcing", "fertilizer delivery", "agro-chemical marketplace",
+            "farm inputs platform", "seed and fertilizer manufacturers", "certified seeds",
+            "bio-fertilizers", "crop nutrition", "farm inputs", "agri-input", "agri input", "hybrid seeds", "kisan inputs", "delivering certified seeds"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Agricultural Input Sourcing & E-Commerce",
+        "business_category": "AgriTech — Seeds, Fertilizers & Crop Protection Marketplace",
+        "business_model": "B2B / B2C E-Commerce Marketplace",
+        "product_type": "Agri-Input Sourcing Marketplace & Last-Mile Delivery Network",
+        "target_customer": "Farmers, Agronomy Retailers & Village Agri-Enterprises",
+        "economic_buyer": "Farmer Purchasing Seasonal Inputs or Local Kirana Agri-Dealer",
+        "end_user": "Farmers & Village Retail Aggregators",
+        "customer_segment": "Smallholder and commercial farmers seeking authentic, unadulterated seeds and fertilizers",
+        "revenue_model": "Agri-Input Retail Markup & Manufacturer Commission (5–12%)",
+        "distribution_model": "Village Agri-Dealer Kiosks, Direct Farm Delivery Vans & WhatsApp Order Catalogs",
+        "pricing_mechanism": "per_order_retail_margin",
+        "default_monthly_price": 1500.0,
+        "market_segment": "Agricultural Inputs Retail & Direct-to-Farm Distribution",
+        "market_maturity": "High Growth (E-commerce penetration into rural agri-inputs)",
+        "operational_complexity": "High (Strict seasonal demand surges, bulk hazardous chemical transport compliance, inventory holding)",
+        "technology_requirements": "Catalog & Barcode Quality Verification, Rural Last-Mile Logistics Routing, Inventory ERP",
+        "regulatory_considerations": "Fertilizer Control Order (FCO), Insecticides Act 1968, Seed Licensing & State Retail Permits",
+        "geographic_dependency": "Deep Agrarian District Logistics Networks with local warehouse stocking hubs",
+        "competitive_landscape": "High (AgroStar, BharatAgri, DeHaat retail arm, Gramophone, plus thousands of physical rural input dealers)",
+    },
+    "agritech_d2c_produce": {
+        "keywords": [
+            "farm to consumer", "farm-to-consumer", "d2c farm produce", "organic farm box", "organic produce box",
+            "farm fresh vegetables to home", "direct from farm to household", "farm produce subscription for families",
+            "farm-to-fork consumer", "farm fresh to doorstep", "farm fresh vegetables to doorsteps", "organic vegetables fresh from farms",
+            "doorstep farm produce", "farm produce box delivery", "consumers directly to farmers", "connecting consumers to farmers",
+            "vegetable boxes", "produce boxes", "fresh produce to consumers", "vegetables to households",
+            "fresh vegetable boxes", "weekly fresh vegetable", "vegetable subscription boxes", "family farm", "direct-to-consumer"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Farm-to-Consumer (D2C) Fresh Produce",
+        "business_category": "AgriTech — Direct-from-Farm Consumer Produce Delivery",
+        "business_model": "D2C E-Commerce / Consumer Subscription",
+        "product_type": "Consumer Farm Produce Subscription App & Direct Delivery",
+        "target_customer": "Urban Households, Health-Conscious Families & Organic Consumers",
+        "economic_buyer": "Household Primary Grocery Purchaser",
+        "end_user": "Families & Home Cooks",
+        "customer_segment": "Health-conscious urban consumers wanting pesticide-free produce directly from verified farms",
+        "revenue_model": "Weekly Organic Farm Box Subscriptions & On-Demand Consumer Orders",
+        "distribution_model": "Gated Apartment Community Sampling, Direct-to-Consumer Social Ads & Referral Subscriptions",
+        "pricing_mechanism": "per_box_subscription",
+        "default_monthly_price": 2800.0,
+        "market_segment": "Direct-to-Consumer Fresh Organic Produce & Subscription Baskets",
+        "market_maturity": "High Growth (Consumer shift toward organic, traceable, chemical-free food)",
+        "operational_complexity": "High (Harvest-to-doorstep same-day fulfillment, perishability control, consumer churn management)",
+        "technology_requirements": "Consumer Ordering Mobile App, Recurring Subscription Billing, Route Optimization for Apartment Drops",
+        "regulatory_considerations": "FSSAI Food Safety Registration, Organic Certification (Jaivik Bharat / NPOP), Weights & Measures",
+        "geographic_dependency": "Urban / Metro & Tier-1 Cities within 60 km of partner organic farms",
+        "competitive_landscape": "High (Otipy, Country Delight, Gourmet Garden, local organic community CSAs)",
+    },
+    "agritech_logistics_coldchain": {
+        "keywords": [
+            "agri cold chain", "refrigerated produce transport", "farm cold storage", "agricultural freight marketplace",
+            "reefer truck aggregation", "farm gate cold storage", "perishable logistics aggregation", "mandi cold storage network",
+            "refrigerated trucks", "cold chain logistics", "agricultural logistics platform", "farm-to-mandi transit",
+            "reefer truck fleet", "cold storage facilities", "solar cold storage", "perishable produce spoilage", "cold chain", "cold storage"
+        ],
+        "industry": "AgriTech",
+        "sub_industry": "Agricultural Logistics & Cold Chain Infrastructure",
+        "business_category": "AgriTech — Temperature-Controlled Agri-Logistics & Storage",
+        "business_model": "B2B Logistics & Infrastructure Marketplace",
+        "product_type": "Refrigerated Transport Booking & Cold Storage Allocation Platform",
+        "target_customer": "Perishable Produce Exporters, FPOs, Mandi Aggregators & Food Processors",
+        "economic_buyer": "Supply Chain Director / Cold Chain Logistics Manager",
+        "end_user": "Truck Dispatchers, Cold Storage Facility Operators & Field Coordinators",
+        "customer_segment": "Producers of high-value perishables (fruits, dairy, vegetables) needing cold transit",
+        "revenue_model": "Per-Ton / Per-Trip Freight Brokerage Commission (8–15%) & Cold Storage Fees",
+        "distribution_model": "Reefer Fleet Operator Onboarding, Cold Storage Facility Partnerships & APMC Mandi Hubs",
+        "pricing_mechanism": "per_trip_or_ton_freight",
+        "default_monthly_price": 12000.0,
+        "market_segment": "Agricultural Cold Chain Logistics & Temperature-Controlled Freight",
+        "market_maturity": "High Growth (Massive national push to reduce post-harvest horticultural wastage)",
+        "operational_complexity": "High (Continuous temperature monitoring telemetry, asset utilization, breakdown protocols)",
+        "technology_requirements": "IoT Reefer Telematics, Real-Time Cold Storage Slot Booking, Dynamic Freight Dispatch",
+        "regulatory_considerations": "Motor Vehicles Act for Commercial Reefer Trucks, NCCD Cold Chain Guidelines, FSSAI Transport Norms",
+        "geographic_dependency": "Inter-District and Interstate Agricultural Freight Corridors",
+        "competitive_landscape": "Moderate (Snowman Logistics, Coldman, Celcius Logistics, plus unorganized local reefer operators)",
     },
     "drone_industrial_inspection": {
         "keywords": [
@@ -955,7 +1209,8 @@ CATEGORY_TAXONOMY.update({
             "vertical farm", "vertical farming", "microgreens", "aeroponics",
             "controlled environment agriculture", "soilless farming", "urban agriculture",
             "urban rooftop", "hydroponic produce", "greenhouse farming",
-            "urban rooftop hydroponic farming"
+            "urban rooftop hydroponic farming",
+            "vertical hydroponic", "controlled environment vertical", "controlled environment", "rooftop towers", "gourmet herbs"
         ],
         "industry": "AgriTech",
         "sub_industry": "Urban Hydroponic & Vertical Indoor Farming",
@@ -1075,6 +1330,8 @@ def classify_startup_idea(
     Dynamically analyzes ANY startup idea with founder-selected industry as primary constraint,
     performs secondary AI validation for sub-industry and business model, and detects category mismatches.
     """
+    user_target_customer = ""
+    user_business_model = ""
     if isinstance(text, dict):
         d = text
         text_str = str(d.get("description") or d.get("text") or "")
@@ -1082,6 +1339,8 @@ def classify_startup_idea(
         user_problem = user_problem or str(d.get("problem") or "")
         user_solution = user_solution or str(d.get("solution") or "")
         user_industry = user_industry or str(d.get("industry") or d.get("founder_selected_industry") or "")
+        user_target_customer = str(d.get("target_customer") or "")
+        user_business_model = str(d.get("business_model") or "")
     else:
         text_str = str(text or "")
 
@@ -1430,22 +1689,24 @@ def classify_startup_idea(
             classification_status = "needs_review"
 
     # Non-invention guardrail: do not fabricate specific customer personas or business models
-    # when information is truly insufficient (zero domain matches OR brief text with <= 1 match)
-    target_customer = matched_entry["target_customer"]
+    # when information is truly insufficient (zero domain matches AND brief text with <= 1 match)
+    target_customer = user_target_customer or matched_entry["target_customer"]
     customer_segment = matched_entry["customer_segment"]
     economic_buyer = matched_entry["economic_buyer"]
     end_user = matched_entry["end_user"]
-    business_model = matched_entry["business_model"]
-    operating_model = matched_entry.get("operating_model", matched_entry["business_model"])
+    business_model = user_business_model or matched_entry["business_model"]
+    operating_model = matched_entry.get("operating_model", business_model)
     revenue_model = matched_entry["revenue_model"]
 
-    if matched_hits == 0 or (word_count < 6 and matched_hits <= 1):
-        target_customer = "Unspecified (Requires Customer Discovery)"
+    if (matched_hits == 0 and not user_target_customer and not user_business_model) or (word_count < 6 and matched_hits <= 1 and not user_target_customer and not user_business_model):
+        if not user_target_customer:
+            target_customer = "Unspecified (Requires Customer Discovery)"
         customer_segment = "Unspecified Market Segment"
         economic_buyer = "Unspecified (Buyer Discovery Needed)"
         end_user = "Unspecified (End User Discovery Needed)"
-        business_model = "Unspecified / Needs Validation"
-        operating_model = "Unspecified / Needs Validation"
+        if not user_business_model:
+            business_model = "Unspecified / Needs Validation"
+            operating_model = "Unspecified / Needs Validation"
         revenue_model = "Unspecified / Monetization Strategy Needed"
         if not user_problem:
             problem_stmt = "Unspecified (Founder problem discovery required)"

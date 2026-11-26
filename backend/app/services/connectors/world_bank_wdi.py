@@ -1,4 +1,4 @@
-"""World Bank World Development Indicators (WDI) Connector for FounderForge AI 2.0.
+"""World Bank World Development Indicators (WDI) Connector for FounderForge AI.
 
 Provides official macroeconomic and market context:
 - GDP, GDP per capita, and GDP growth %

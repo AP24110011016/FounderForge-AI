@@ -1,4 +1,4 @@
-"""Application Middlewares for FounderForge AI 2.0.
+"""Application Middlewares for FounderForge AI.
 
 Provides:
 - Request correlation ID extraction/generation (X-Request-ID)

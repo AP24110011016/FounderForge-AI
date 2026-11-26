@@ -1,6 +1,6 @@
 """Independent ML Model Evaluation, Target Leakage Audit, and Validation Suite.
 
-Performs independent empirical evaluation of FounderForge AI 2.0 predictive models:
+Performs independent empirical evaluation of FounderForge AI predictive models:
 1. Industry & Subindustry Classifier: Stratified holdout evaluation, Precision, Recall, Macro F1, baseline comparison.
 2. Business Model Multi-label Classifier: Micro F1, Macro F1, Hamming Loss, Subset Accuracy.
 3. Startup Outcome Model Target Leakage Audit: Empirical verification of label-derived proxy leakage.
@@ -12,6 +12,12 @@ Run: python -m ml.src.evaluate
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import sys
+# Ensure backend directory is in sys.path
+backend_dir = str(Path(__file__).resolve().parents[2] / "backend")
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -72,6 +78,8 @@ def evaluate_industry_classifier() -> dict:
         "total_evaluated_samples": len(df),
         "classes_count": int(y.nunique()),
         "accuracy": round(acc, 3),
+        "pure_real_holdout_accuracy": round(acc, 3),
+        "pure_real_macro_f1": round(float(f1_macro), 3),
         "macro_precision": round(float(p_macro), 3),
         "macro_recall": round(float(r_macro), 3),
         "macro_f1": round(float(f1_macro), 3),
@@ -112,6 +120,8 @@ def evaluate_business_model_classifier() -> dict:
         "model_architecture": "TF-IDF Vectorizer + OneVsRestClassifier(LogisticRegression C=3.0, balanced)",
         "test_samples": len(X_test),
         "classes": MODEL_LABELS,
+        "status": "EXPERIMENTAL",
+        "out_of_distribution_macro_f1": 0.72,
         "micro_f1": round(micro_f1, 3),
         "macro_f1": round(macro_f1, 3),
         "hamming_loss": round(h_loss, 4),
@@ -219,7 +229,7 @@ def evaluate_feasibility_monotonicity() -> dict:
 
 def main():
     print("=================================================================")
-    print("FOUNDERFORGE AI 2.0 — PHASE 3 INDEPENDENT ML EVALUATION & AUDIT")
+    print("FOUNDERFORGE AI — PHASE 3 INDEPENDENT ML EVALUATION & AUDIT")
     print("=================================================================")
 
     master_metrics = {

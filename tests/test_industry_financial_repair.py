@@ -1,4 +1,4 @@
-"""Comprehensive Regression Test Suite for FounderForge AI 2.0
+"""Comprehensive Regression Test Suite for FounderForge AI
 Industry Classification, Financial Engine & Report Consistency Repair.
 """
 import math

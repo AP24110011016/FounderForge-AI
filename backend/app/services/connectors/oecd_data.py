@@ -1,4 +1,4 @@
-"""OECD Start-ups & Business Demography Connector for FounderForge AI 2.0.
+"""OECD Start-ups & Business Demography Connector for FounderForge AI.
 
 Provides empirical startup lifecycle and venture performance indicators:
 - Startup enterprise birth rates across economic sectors

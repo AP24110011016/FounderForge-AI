@@ -1,4 +1,4 @@
-name: FounderForge AI 2.0 CI
+name: FounderForge AI CI
 
 on:
   push:

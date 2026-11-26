@@ -1,4 +1,4 @@
-# FounderForge AI 2.0 — Phase 4.3 Database Architecture & Reliability Specification
+# FounderForge AI — Phase 4.3 Database Architecture & Reliability Specification
 
 **Document Version:** 1.0.0  
 **Phase:** 4.3 — Database Reliability, Schema Migrations & Data Integrity  
@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-FounderForge AI 2.0 Phase 4.3 establishes an enterprise-grade, version-controlled, and highly reliable database foundation. Prior to this phase, the application relied on unmanaged schema initialization via `Base.metadata.create_all()`, lacked point-in-time migration tracking, operated SQLite under default rollback-journal modes vulnerable to concurrency contention, and possessed no automated online backup or restoration mechanism.
+FounderForge AI Phase 4.3 establishes an enterprise-grade, version-controlled, and highly reliable database foundation. Prior to this phase, the application relied on unmanaged schema initialization via `Base.metadata.create_all()`, lacked point-in-time migration tracking, operated SQLite under default rollback-journal modes vulnerable to concurrency contention, and possessed no automated online backup or restoration mechanism.
 
 Phase 4.3 eliminates these architectural vulnerabilities while strictly upholding all non-negotiable constraints:
 1. **Zero Data Loss**: 100% preservation of all existing records (17 users, 91 ideas, 89 reports, 0 dataset registry rows).
@@ -274,7 +274,7 @@ A new backup module was created at `backend/app/database/backup.py`.
 
 Standard file copying (`shutil.copy` or OS `cp`) of an active SQLite database in WAL mode is unsafe because the main `.db` file and the `-wal` file may be written to mid-copy, yielding a corrupt or partial database image. 
 
-FounderForge AI 2.0 utilizes Python's official `sqlite3.Connection.backup()` API:
+FounderForge AI utilizes Python's official `sqlite3.Connection.backup()` API:
 - Iteratively locks pages, copies them to the destination, and checks for concurrent writes.
 - Copies 100 pages per batch, releasing the lock briefly between steps so active application requests are not starved.
 - Produces a point-in-time, self-contained, crash-consistent SQLite database.
@@ -353,7 +353,7 @@ The database layer directly reinforces Phase 4.2 multi-tenant data isolation:
 
 ## 12. Future Target: PostgreSQL Migration Architecture & Compatibility Guide
 
-While SQLite is the current operational engine, FounderForge AI 2.0 is designed for transparent migration to PostgreSQL in Phase 5 enterprise deployments.
+While SQLite is the current operational engine, FounderForge AI is designed for transparent migration to PostgreSQL in Phase 5 enterprise deployments.
 
 ### 12.1 SQL & Type Mapping
 

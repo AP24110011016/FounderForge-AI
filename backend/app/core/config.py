@@ -1,4 +1,4 @@
-"""Centralized Configuration Management for FounderForge AI 2.0.
+"""Centralized Configuration Management for FounderForge AI.
 
 Provides:
 - Environment variable-based configuration with typed validation
@@ -49,7 +49,7 @@ class Settings:
     ROOT: Path = _project_root
 
     # Application Identity
-    APP_NAME: str = os.getenv("APP_NAME", "FounderForge AI 2.0")
+    APP_NAME: str = os.getenv("APP_NAME", "FounderForge AI")
     APP_VERSION: str = os.getenv("APP_VERSION", "2.0.0")
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development").lower()
     API_PREFIX: str = os.getenv("API_PREFIX", "/api")
@@ -67,7 +67,7 @@ class Settings:
     )
     DB_POOL_PRE_PING: bool = os.getenv("DB_POOL_PRE_PING", "true").lower() in ("true", "1", "yes")
     DB_ECHO: bool = os.getenv("DB_ECHO", "false").lower() in ("true", "1", "yes")
-    DB_TIMEOUT_SECONDS: float = float(os.getenv("DB_TIMEOUT_SECONDS", "10.0"))
+    DB_TIMEOUT_SECONDS: float = float(os.getenv("DB_TIMEOUT_SECONDS", "30.0"))
     DB_WAL_MODE: bool = os.getenv("DB_WAL_MODE", "true").lower() in ("true", "1", "yes")
     DB_SYNCHRONOUS: str = os.getenv("DB_SYNCHRONOUS", "NORMAL").upper()
     BACKUP_DIR: Path = Path(os.getenv("BACKUP_DIR", ROOT / "backend" / "backups"))

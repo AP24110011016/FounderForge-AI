@@ -1,4 +1,4 @@
-"""FounderForge AI 2.0 — Phase 4.7 Pilot Validation & Founder Intelligence Test Suite.
+"""FounderForge AI — Phase 4.7 Pilot Validation & Founder Intelligence Test Suite.
 
 Verifies:
 - 10 diverse startup archetypes across industries and business models:

@@ -1,4 +1,4 @@
-"""Master ML Training & Evaluation Pipeline for FounderForge AI 2.0.
+"""Master ML Training & Evaluation Pipeline for FounderForge AI.
 
 Trains and evaluates:
 1. Industry & Subindustry Classifier (TF-IDF + Logistic Regression, balanced class weights)

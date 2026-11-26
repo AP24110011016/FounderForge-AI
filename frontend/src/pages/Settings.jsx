@@ -195,14 +195,14 @@ export default function Settings() {
       <section className="card" style={{ maxWidth: 720, marginTop: "1.5rem" }}>
         <h2>System Architecture & Configuration</h2>
         <p className="muted">
-          FounderForge AI 2.0 is an explainable startup intelligence system. All calculations are governed by verifiable, auditable business rules.
+          FounderForge AI is an explainable startup intelligence system. All calculations are governed by verifiable, auditable business rules.
         </p>
         <div className="table-wrap">
           <table>
             <tbody>
               <tr>
                 <td><strong>Application Version</strong></td>
-                <td>FounderForge AI 2.0 (Academic Build)</td>
+                <td>FounderForge AI (Academic Build)</td>
               </tr>
               <tr>
                 <td><strong>Financial Calculation Authority</strong></td>

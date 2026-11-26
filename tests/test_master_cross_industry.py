@@ -1,4 +1,4 @@
-"""Master Cross-Industry and Zero-Hallucination Validation Test Suite for FounderForge AI 2.0.
+"""Master Cross-Industry and Zero-Hallucination Validation Test Suite for FounderForge AI.
 
 Verifies all 15 Part 16 startup cases across different industries, geographies, business models,
 and revenue mechanisms. Validates strict cross-industry isolation (zero task or competitor leakage),

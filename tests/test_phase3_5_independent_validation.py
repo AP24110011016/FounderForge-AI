@@ -447,7 +447,7 @@ def test_archetype_complete_report_generation(name, industry, description, budge
 
     # 3. Markdown Formatting
     md = to_markdown(report)
-    assert f"# {name} — FounderForge AI 2.0 Business Intelligence Report" in md
+    assert f"# {name} — FounderForge AI Business Intelligence Report" in md
     assert "## 11. Predictive Intelligence & Model Provenance Metadata" in md
     assert "EXPERIMENTAL" in md
     assert "SAFELY_GATED" in md

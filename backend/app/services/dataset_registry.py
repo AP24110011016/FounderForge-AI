@@ -1,4 +1,4 @@
-"""Central Dataset Registry Service for FounderForge AI 2.0.
+"""Central Dataset Registry Service for FounderForge AI.
 
 Maintains unified provenance, license, schema, and sync metadata for all 7 primary data sources:
 1. World Bank Enterprise Surveys

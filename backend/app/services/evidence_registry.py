@@ -1,4 +1,4 @@
-"""Central Data and Evidence Registry for FounderForge AI 2.0.
+"""Central Data and Evidence Registry for FounderForge AI.
 
 Provides a unified, verifiable evidence schema across all business modules:
 - Classifies claims into:
@@ -631,9 +631,9 @@ class CentralEvidenceRegistry:
             currency=currency,
             module=module,
             category="Model Estimate",
-            source_name="FounderForge AI 2.0 Calculation Engine",
+            source_name="FounderForge AI Calculation Engine",
             source_title="FounderForge AI Unit Economics & Financial Calculation Engine",
-            publisher="FounderForge AI 2.0 Engine",
+            publisher="FounderForge AI Engine",
             source_url=None,
             url=None,
             publication_year=datetime.now(timezone.utc).year,

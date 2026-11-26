@@ -1,4 +1,4 @@
-"""Startup Risk Classification & Quantified Risk Matrix Engine for FounderForge AI 2.0.
+"""Startup Risk Classification & Quantified Risk Matrix Engine for FounderForge AI.
 
 Provides systematic multi-factor, industry-aware risk analysis across:
 1. Macro-Operational Risk Vectors (Market, Financial, Execution, Regulatory)

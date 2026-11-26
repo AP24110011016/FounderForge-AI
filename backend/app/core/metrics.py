@@ -1,4 +1,4 @@
-"""Prometheus-Compatible Metrics and Operational Observability Registry for FounderForge AI 2.0.
+"""Prometheus-Compatible Metrics and Operational Observability Registry for FounderForge AI.
 
 Provides:
 - In-process thread-safe metric counters, gauges, and latency summaries

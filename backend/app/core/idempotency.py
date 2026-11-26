@@ -1,4 +1,4 @@
-"""Idempotency and Duplicate Request Protection for FounderForge AI 2.0.
+"""Idempotency and Duplicate Request Protection for FounderForge AI.
 
 Provides:
 - User-scoped idempotency keys (prevents cross-tenant key hijacking)

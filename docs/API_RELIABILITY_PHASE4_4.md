@@ -1,4 +1,4 @@
-# FounderForge AI 2.0 — Phase 4.4 Backend & API Reliability Engineering Specification
+# FounderForge AI — Phase 4.4 Backend & API Reliability Engineering Specification
 
 **Document Version:** 1.0.0  
 **Phase:** 4.4 — Backend & API Reliability Engineering  
@@ -10,7 +10,7 @@
 
 ## 1. API Architecture
 
-FounderForge AI 2.0 provides an intelligent decision-support backend built on FastAPI and SQLAlchemy. The platform serves startup feasibility analysis, market research, financial forecasts, and multi-source evidence generation.
+FounderForge AI provides an intelligent decision-support backend built on FastAPI and SQLAlchemy. The platform serves startup feasibility analysis, market research, financial forecasts, and multi-source evidence generation.
 
 ### 1.1 Architectural Principles
 1. **Frontend Contract Immutability**: All existing API routes, parameters, and response bodies are strictly preserved. The frontend consumes JSON responses with zero structural regressions.

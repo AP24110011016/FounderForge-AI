@@ -33,7 +33,7 @@ from app.services.report_generator import _safe_connector_fetch
 def test_configuration_safe_defaults():
     """Verify default development configuration is safe and sane."""
     cfg = Settings()
-    assert cfg.APP_NAME == "FounderForge AI 2.0"
+    assert cfg.APP_NAME == "FounderForge AI"
     assert cfg.APP_VERSION == "2.0.0"
     assert cfg.ENVIRONMENT in ["development", "test", "staging", "production"]
     assert cfg.DATABASE_URL.startswith("sqlite") or cfg.DATABASE_URL.startswith("postgres")
@@ -76,7 +76,7 @@ def test_health_endpoints_liveness():
             assert res.status_code == 200, f"Failed on path {path}"
             data = res.json()
             assert data["status"] == "ok"
-            assert data["app"] == "FounderForge AI 2.0"
+            assert data["app"] == "FounderForge AI"
             assert data["version"] == "2.0.0"
             assert "environment" in data
 

@@ -1,4 +1,4 @@
-"""Data Access Repository Layer for FounderForge AI 2.0.
+"""Data Access Repository Layer for FounderForge AI.
 
 Provides encapsulated data access operations for Users, Ideas, and Reports
 with transaction rollback guards and demo-mode fallbacks.

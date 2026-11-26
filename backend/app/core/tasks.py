@@ -1,4 +1,4 @@
-"""Background Task Lifecycle Management for FounderForge AI 2.0.
+"""Background Task Lifecycle Management for FounderForge AI.
 
 Provides:
 - In-process asynchronous task tracking for long-running operations (reports, analytics)

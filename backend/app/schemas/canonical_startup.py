@@ -1,4 +1,4 @@
-"""Canonical Startup Feature Schema for FounderForge AI 2.0.
+"""Canonical Startup Feature Schema for FounderForge AI.
 
 Provides a unified, standardized representation of startup profiles across all industries,
 geographies, business models, and intelligence engines.

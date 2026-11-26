@@ -1,4 +1,4 @@
-"""Global Entrepreneurship Monitor (GEM) Connector for FounderForge AI 2.0.
+"""Global Entrepreneurship Monitor (GEM) Connector for FounderForge AI.
 
 Provides empirical entrepreneurship environment and founder motivation indicators:
 - Total Early-Stage Entrepreneurial Activity (TEA) %

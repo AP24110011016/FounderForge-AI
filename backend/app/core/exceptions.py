@@ -1,4 +1,4 @@
-"""Domain and Application Exceptions for FounderForge AI 2.0.
+"""Domain and Application Exceptions for FounderForge AI.
 
 Provides a clean exception hierarchy for domain errors, database entity
 lookups, input validation, external service failures, idempotency conflicts,
